@@ -1,46 +1,83 @@
 # Development workflow
 
 ## Branching
-Use short-lived branches from an up-to-date main:
-- feat/short-description
-- fix/short-description
-- docs/short-description
-- test/short-description
-- chore/short-description
-- security/short-description
 
-Once repository protections are enabled, do not commit directly to main. Do not force-push shared branches.
+Use short-lived branches from an up-to-date `main`:
+- `feat/short-description`
+- `fix/short-description`
+- `docs/short-description`
+- `test/short-description`
+- `chore/short-description`
+- `security/short-description`
+
+Once repository protections are enabled, do not commit directly to `main`. Do not force-push shared branches.
 
 ## Commit messages
-Use Conventional Commits, for example:
-- feat(evidence): preserve source passage locations
-- fix(ingestion): handle missing publication dates
-- test(integrity): add image duplication fixtures
-- docs(architecture): record provenance model
-- security(upload): enforce document size limits
 
-Keep commits focused and avoid unrelated changes.
+Use Conventional Commits, for example:
+- `feat(evidence): preserve source passage locations`
+- `fix(ingestion): handle missing publication dates`
+- `test(integrity): add image duplication fixtures`
+- `docs(architecture): record provenance model`
+- `security(upload): enforce document size limits`
+
+Keep commits focused and avoid unrelated changes. Prefer one focused PR per logical change; squash merge keeps the mainline history readable.
 
 ## Pull requests
+
 Explain why the change is needed, what changed, how it was tested, migration/security/privacy/compatibility impacts, screenshots for meaningful UI changes, known limitations, and follow-up work. Keep PRs reviewable. Resolve review conversations and update against the base branch.
 
+Do not treat an AI-generated review as the only review for consequential security or scientific changes. Code review and scientific review are separate responsibilities.
+
+## Baseline quality checks
+
+The repository quality workflow runs on pull requests to `main`, pushes to `main`, and manual dispatch. It currently checks:
+- Markdown formatting with markdownlint-cli2.
+- Workflow syntax with actionlint.
+- GitHub Actions security patterns with zizmor.
+- Secrets across reachable Git history with Gitleaks.
+
+Actions are pinned by full commit SHA. Keep release comments and pins synchronized. GitHub Actions workflow dependency lockfiles are now generally available; adopt one using GitHub's `gh actions-lock` tool rather than editing a lockfile manually.
+
+### Run locally
+
+Requirements: Node.js 24, Go 1.26, and uv 0.14.0 or compatible newer versions.
+
+```bash
+npx --yes markdownlint-cli2@0.25.0 "**/*.md"
+
+go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+actionlint -color
+
+go install github.com/zricethezav/gitleaks/v8@v8.30.1
+gitleaks git --redact --no-banner --log-opts="--all"
+
+uvx "zizmor@1.34.0" --format=github .
+```
+
+The CI workflow is the authoritative execution environment. Local results may differ with operating system and toolchain versions.
+
 ## Required checks
-As code is introduced, configure CI for formatting, linting, type checking, unit and integration tests, relevant end-to-end tests, build verification, dependency and secret scanning, language-appropriate static analysis, and migration validation. Do not mark a check required until it exists and reports reliably. Never merge a failing required check.
+
+As application code is introduced, add CI for formatting, linting, type checking, unit and integration tests, relevant end-to-end tests, build verification, dependency review, and language-appropriate static analysis. Add database migration checks when a database schema exists. Do not make a check required until it exists and has reported successfully. Never merge a failing required check.
 
 ## Merge and release
+
 Prefer squash merging for ordinary feature branches. Use merge queues only when concurrent PR volume justifies them.
 1. Local development and focused tests.
 2. Push feature branch.
 3. Open PR and run automated checks.
 4. Review code, scientific implications, and UX.
-5. Merge after required checks and approvals.
+5. Merge after required checks and appropriate review.
 6. Deploy to staging.
 7. Run smoke tests and inspect logs/metrics.
 8. Promote to production with rollback instructions.
 9. Record release notes and known issues.
 
 ## Definition of done
+
 Acceptance criteria met; tests and checks pass; documentation updated; relevant accessibility and security concerns addressed; PR reviewed and merged; intended deployment verified. If deployment is unavailable, state that explicitly.
 
-## Local setup
-Add exact commands when the application stack and package managers are selected. Do not invent commands for tooling not yet added.
+## Next application milestone
+
+After the repository license and settings are decided, build the first narrow vertical slice: a user can submit a public scientific claim, inspect its exact source references, and see a transparent evidence assessment that distinguishes source facts, platform interpretation, and unresolved questions.

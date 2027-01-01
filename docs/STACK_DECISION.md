@@ -107,7 +107,6 @@ Revisit this decision when:
 - A second deployable service is justified by scaling, security, or operational ownership.
 - New supported framework versions offer material security or maintenance benefits.
 
-
 ## 8. Official references checked
 
 The links below are the primary references used for the initial version and support choices. Re-check the current release and compatibility notes when creating lockfiles.

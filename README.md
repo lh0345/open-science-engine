@@ -1,6 +1,6 @@
 # Open Science Engine
 
-An open-source platform for investigating scientific claims, examining research integrity, tracing evidence, and helping the public and researchers challenge and improve scientific understanding.
+An open scientific investigation platform for examining research integrity, tracing evidence, challenging scientific claims, and making the reasoning behind accepted beliefs inspectable by the public and researchers.
 
 ## Mission
 
@@ -25,7 +25,7 @@ The platform is designed to help people investigate:
 
 ## Project status
 
-**Pre-development.** This repository is being established. No scientific integrity detector or research conclusion should be considered implemented or validated until its code, tests, benchmarks, and limitations are published.
+**Pre-development.** This repository currently contains project and engineering documentation, not a working scientific integrity detector or validated research findings. Features will only be described as implemented after code, tests, and appropriate benchmarks exist.
 
 ## Start here
 
@@ -33,14 +33,16 @@ The platform is designed to help people investigate:
 - [Architecture principles](docs/ARCHITECTURE.md)
 - [Scientific integrity principles](docs/SCIENTIFIC_INTEGRITY.md)
 - [Development workflow](docs/DEVELOPMENT.md)
+- [GitHub repository settings](docs/GITHUB_SETTINGS.md)
+- [Licensing and research data policy](docs/LICENSING_AND_DATA.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 - [Governance](GOVERNANCE.md)
 
 ## Contributing
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+Issues and design discussions are welcome. Before submitting code or content, read [CONTRIBUTING.md](CONTRIBUTING.md) and [the licensing policy](docs/LICENSING_AND_DATA.md). The software license has not yet been selected, so the repository is not yet formally released for general reuse or redistribution.
 
 ## License
 
-A license has not yet been selected. Until one is added, do not assume that the repository is licensed for reuse, modification, or redistribution.
+No license has been selected. Do not assume that repository visibility grants permission to reuse, modify, or redistribute its contents.

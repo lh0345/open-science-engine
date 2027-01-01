@@ -1,11 +1,13 @@
 # Security policy
 
 ## Reporting a vulnerability
+
 Do not publish exploitable vulnerabilities, credentials, private data, or sensitive exploit details in public issues.
 
 Use GitHub private vulnerability reporting if enabled. Otherwise contact the repository owner privately through a trusted channel. Include a concise impact description, affected versions/commits, safe reproduction steps, and suggested mitigation if known.
 
 ## Security expectations
+
 - Never commit secrets or personal data.
 - Use least-privilege tokens and CI permissions.
 - Validate uploads and external content.

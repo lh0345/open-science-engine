@@ -109,7 +109,6 @@ A connector failure must not silently erase an existing record. A missing result
 
 Build connectors behind provider interfaces, but do not implement every connector before the first claim investigation can be completed.
 
-
 ## 6. Official provider documentation
 
 Use these official references as the connector implementation contracts and re-check them before implementation because provider APIs and terms can change:

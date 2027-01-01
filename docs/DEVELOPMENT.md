@@ -3,6 +3,7 @@
 ## Branching
 
 Use short-lived branches from an up-to-date `main`:
+
 - `feat/short-description`
 - `fix/short-description`
 - `docs/short-description`
@@ -15,6 +16,7 @@ Once repository protections are enabled, do not commit directly to `main`. Do no
 ## Commit messages
 
 Use Conventional Commits, for example:
+
 - `feat(evidence): preserve source passage locations`
 - `fix(ingestion): handle missing publication dates`
 - `test(integrity): add image duplication fixtures`
@@ -32,6 +34,7 @@ Do not treat an AI-generated review as the only review for consequential securit
 ## Baseline quality checks
 
 The repository quality workflow runs on pull requests to `main`, pushes to `main`, and manual dispatch. It currently checks:
+
 - Markdown formatting with markdownlint-cli2.
 - Workflow syntax with actionlint.
 - GitHub Actions security patterns with zizmor.
@@ -64,6 +67,7 @@ As application code is introduced, add CI for formatting, linting, type checking
 ## Merge and release
 
 Prefer squash merging for ordinary feature branches. Use merge queues only when concurrent PR volume justifies them.
+
 1. Local development and focused tests.
 2. Push feature branch.
 3. Open PR and run automated checks.

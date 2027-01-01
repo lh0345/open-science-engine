@@ -212,7 +212,7 @@ Do not infer these relations from citation links alone. A citation can be backgr
 Do not create a single truth_status enum. Store independent dimensions.
 
 | Dimension | Example values | What it describes |
-|---|---|---|
+| --- | --- | --- |
 | Claim assessment | not assessed, evidence supports, mixed evidence, insufficient evidence, evidence contradicts | Current review of a scoped claim |
 | Claim type | observation, interpretation, synthesis, hypothesis, prediction | Nature of the proposition |
 | Source record state | published, corrected, expression of concern, retracted, superseded | Editorial/publisher state |
@@ -227,11 +227,15 @@ Every derived object should link to the inputs and activity that created it.
 
 A useful provenance chain is:
 
-**SourceRecord → SourcePassage → Observation → EvidenceLink → Assessment → ClaimVersion**
+### Provenance chain
+
+SourceRecord → SourcePassage → Observation → EvidenceLink → Assessment → ClaimVersion
 
 For model-assisted processing, insert an AnalysisRun between input and output:
 
-**SourcePassage → AnalysisRun → ExtractedObservation (draft) → HumanReview → PublishedObservation**
+### Model-assisted provenance chain
+
+SourcePassage → AnalysisRun → ExtractedObservation (draft) → HumanReview → PublishedObservation
 
 Keep timestamps, versions, identifiers, and hashes. Use W3C PROV concepts such as Entity, Activity, and Agent for interoperability rather than inventing a disconnected provenance vocabulary.
 

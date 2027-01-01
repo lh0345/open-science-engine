@@ -108,3 +108,17 @@ A connector failure must not silently erase an existing record. A missing result
 6. ORCID public identifiers for author disambiguation where available.
 
 Build connectors behind provider interfaces, but do not implement every connector before the first claim investigation can be completed.
+
+
+## 6. Official provider documentation
+
+Use these official references as the connector implementation contracts and re-check them before implementation because provider APIs and terms can change:
+
+- [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) and [Crossref metadata licensing](https://www.crossref.org/documentation/retrieve-metadata/rest-api/rest-api-metadata-license-information/).
+- [Crossref Retraction Watch integration](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/).
+- [OpenAlex pricing and data license](https://help.openalex.org/access/pricing/).
+- [Europe PMC REST web service](https://dev.europepmc.org/RestfulWebService).
+- [NCBI E-Utilities usage guidelines and API key](https://eutilities.github.io/site/API_Key/usageandkey/).
+- [PMC OAI-PMH API and permitted full-text retrieval](https://pmc.ncbi.nlm.nih.gov/tools/oai/).
+- [ClinicalTrials.gov API v2](https://clinicaltrials.gov/data-api/about-api).
+- [ORCID Public API](https://info.orcid.org/what-is-orcid/services/public-api/) and [public-data OAuth tutorial](https://info.orcid.org/documentation/api-tutorials/api-tutorial-read-data-on-a-record/).

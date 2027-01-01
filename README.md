@@ -40,6 +40,8 @@ The platform is designed to help people investigate:
 - [Scientific investigation domain model](docs/DOMAIN_MODEL.md)
 - [Scientific data sources and connector policy](docs/DATA_SOURCES.md)
 - [Initial technology decision](docs/STACK_DECISION.md)
+- [Initial API contract](docs/API_CONTRACT.md)
+- [Design system and UX standards](docs/DESIGN_SYSTEM.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 - [Governance](GOVERNANCE.md)

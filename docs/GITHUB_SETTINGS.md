@@ -9,7 +9,7 @@ This file is the operational checklist for `lh0345/open-science-engine`. It dist
 - `main` was not protected when checked.
 - No repository rulesets were present when checked.
 - Squash, merge-commit, and rebase merging were all allowed.
-- The first engineering-foundation pull request is open; it has not been merged.
+- The engineering-foundation pull request is open; it has not been merged.
 - Repository-level GitHub settings are not stored in Git and must be verified in GitHub after applying them.
 
 ## 1. Protect `main`
@@ -26,9 +26,11 @@ In **Settings → Rules → Rulesets**, create a branch ruleset:
 - Require conversation resolution: enabled.
 - Require linear history: enabled.
 - Require status checks: add the exact check names after the first successful workflow run:
+
   - `markdownlint`
   - `workflow-security`
   - `secret-scan`
+
 - Require branches to be up to date before merging once the check names are stable.
 
 ### Review policy for a solo maintainer

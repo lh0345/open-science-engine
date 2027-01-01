@@ -283,7 +283,6 @@ Measure mission outcomes, not time-on-site or popularity:
 
 Popularity, votes, or contributor reputation must never be treated as evidence strength.
 
-
 ## 13. Standards and references
 
 - [W3C Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/) — W3C Recommendation, 12 December 2024. The design target is level AA; conformance must be validated against the applicable success criteria and use cases.

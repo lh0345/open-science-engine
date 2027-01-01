@@ -269,3 +269,8 @@ Use join tables for many-to-many relations. Add audit events for consequential c
 - Study observations must preserve original units, definitions, and uncertainty.
 - The system must permit disagreement between assessments and preserve minority views.
 - No popularity, star, vote, or social-reputation field may alter scientific evidence assessments.
+
+
+## 8. Provenance interoperability reference
+
+- [W3C PROV-O: The PROV Ontology](https://www.w3.org/TR/prov-o/) — W3C Recommendation. Use its Entity, Activity, and Agent concepts to represent source records, processing steps, and responsible people/software. Map internal records to PROV concepts without forcing the relational schema to mirror the ontology literally.

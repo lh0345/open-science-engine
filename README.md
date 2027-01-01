@@ -39,6 +39,7 @@ The platform is designed to help people investigate:
 - [Product blueprint](docs/PRODUCT_BLUEPRINT.md)
 - [Scientific investigation domain model](docs/DOMAIN_MODEL.md)
 - [Scientific data sources and connector policy](docs/DATA_SOURCES.md)
+- [Initial technology decision](docs/STACK_DECISION.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 - [Governance](GOVERNANCE.md)

@@ -1,0 +1,86 @@
+# GitHub repository settings
+
+This file is the operational checklist for `lh0345/open-science-engine`. It distinguishes settings represented in the repository from settings that must be enabled in GitHub's repository administration UI.
+
+## Current repository state checked on 2027-01-02
+
+- Public, user-owned repository.
+- Default branch: `main`.
+- `main` was not protected when checked.
+- No repository rulesets were present when checked.
+- Squash, merge-commit, and rebase merging were all allowed.
+- The first engineering-foundation pull request is open; it has not been merged.
+- Repository-level GitHub settings are not stored in Git and must be verified in GitHub after applying them.
+
+## 1. Protect `main`
+
+In **Settings → Rules → Rulesets**, create a branch ruleset:
+
+- Name: `Protect main`.
+- Enforcement: Active.
+- Target: branch `main`.
+- Bypass list: empty.
+- Restrict deletions: enabled.
+- Block force pushes: enabled.
+- Require a pull request before merging: enabled.
+- Require conversation resolution: enabled.
+- Require linear history: enabled.
+- Require status checks: add the exact check names after the first successful workflow run:
+  - `markdownlint`
+  - `workflow-security`
+  - `secret-scan`
+- Require branches to be up to date before merging once the check names are stable.
+
+### Review policy for a solo maintainer
+
+Do not require one approving review while the repository has only one maintainer: GitHub does not allow an author to approve their own pull request, which would make ordinary merges impossible. Require at least one approval once a second trusted maintainer/reviewer is available. Technical CI checks and PR-based changes should be required immediately.
+
+Do not enable a bypass for administrators as a routine shortcut. If an emergency bypass is ever needed, document why and follow it with a corrective PR.
+
+### Merge method
+
+In **Settings → General → Pull Requests**:
+
+- Keep **Squash and merge** enabled and make it the default.
+- Disable merge commits and rebase merging to keep the mainline history linear and readable.
+- Keep auto-merge disabled initially; merges should remain deliberate until all required checks are proven reliable.
+
+Do not require signed commits yet. First establish a signing process for the maintainer's local commits and any automation that writes commits.
+
+## 2. Security and analysis settings
+
+In **Settings → Security → Code security and analysis**:
+
+- Confirm Dependabot alerts are enabled.
+- Confirm Dependabot security updates are enabled.
+- Confirm secret scanning is active. GitHub documents automatic free secret scanning for public repositories.
+- Enable push protection if GitHub offers it for this account/repository.
+- Enable private vulnerability reporting so security issues can be sent privately.
+
+### CodeQL
+
+The repository is currently documentation-only. Do not create a misleading CodeQL workflow for a codebase with no supported source language.
+
+After the frontend/backend code is added, enable **CodeQL default setup** for the detected languages. GitHub recommends default setup as the lower-maintenance starting point. Review its first run and alerts before making any CodeQL status mandatory.
+
+## 3. Actions policy
+
+- Keep workflow permissions minimal; the baseline workflow grants only `contents: read`.
+- Do not use `pull_request_target` to check out or execute untrusted PR code.
+- Pin actions to full commit SHAs and include the corresponding release tag in a comment.
+- Keep action pins current with Dependabot.
+- Adopt GitHub Actions workflow dependency lockfiles using the official `gh actions-lock` extension when local GitHub CLI access is available. Generate the lockfile with the tool; never hand-edit it.
+- Do not store deployment credentials in repository files. Use environment-scoped secrets and approvals only when deployment is introduced.
+
+## 4. Verify after applying
+
+After merging the workflow that first introduces these checks:
+
+1. Open a small documentation-only test PR.
+2. Confirm all three checks appear and complete.
+3. Confirm secret scanning reports no unintended findings.
+4. Add those exact check names to the `main` ruleset.
+5. Open a test PR and verify direct pushes to `main` are rejected.
+6. Verify a failing check blocks merging.
+
+Do not require a status check that has not run successfully at least once.

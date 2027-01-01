@@ -8,7 +8,7 @@
 ### Priority 1 — Core scholarly identity and update metadata
 
 | Source | Use | Initial role | Important constraints |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Crossref REST API | DOI metadata, references, funding, licenses, update relations, corrections and retractions | Resolve and refresh publication records | Metadata reuse is broadly permissive; abstracts remain under publisher/author copyright |
 | OpenAlex API | Works, authors, sources, institutions, topics, citations and scholarly graph | Discover related works and normalize relationships | OpenAlex data is CC0; API usage has a daily budget and current pricing model |
 | Europe PMC REST API | Life-science publications, references, database links, annotations and selected full text | Biomedical literature search and open-access XML where licensed | Full-text retrieval and redistribution depend on access and article license |
@@ -17,7 +17,7 @@
 ### Priority 2 — Research status and registered protocols
 
 | Source | Use | Initial role | Important constraints |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Crossref Retraction Watch data | Retraction notices and links to affected works | Keep retraction/update state visible | Crossref provides REST API access and a CSV dataset; retraction data is CC0 |
 | ClinicalTrials.gov API v2 | Trial registration, protocol fields, status and results | Compare published claims with registered study records | Use the modern v2 API; legacy API shapes differ and have migration guidance |
 | ORCID Public API | Public researcher identifiers and public profile records | Disambiguate authors where identifiers exist | Use public API OAuth and follow ORCID terms; do not infer identity from names alone |

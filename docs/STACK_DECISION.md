@@ -106,3 +106,19 @@ Revisit this decision when:
 - Large document/image pipelines need isolated worker pools.
 - A second deployable service is justified by scaling, security, or operational ownership.
 - New supported framework versions offer material security or maintenance benefits.
+
+
+## 8. Official references checked
+
+The links below are the primary references used for the initial version and support choices. Re-check the current release and compatibility notes when creating lockfiles.
+
+- [Next.js support policy](https://nextjs.org/support-policy).
+- [Next.js installation requirements](https://nextjs.org/docs/app/getting-started/installation).
+- [Next.js TypeScript configuration and TypeScript 7 support](https://nextjs.org/docs/app/api-reference/config/typescript).
+- [Next.js React version support](https://nextjs.org/docs/messages/react-version).
+- [Node.js release schedule and LTS policy](https://nodejs.org/en/about/previous-releases).
+- [FastAPI release notes](https://fastapi.tiangolo.com/release-notes/).
+- [Python 3.14 release schedule](https://peps.python.org/pep-0745/).
+- [SQLAlchemy 2.1 supported platforms](https://docs.sqlalchemy.org/en/21/intro.html).
+- [PostgreSQL supported versions and lifecycle](https://www.postgresql.org/support/versioning/).
+- [W3C WCAG 2.2 Recommendation](https://www.w3.org/TR/WCAG22/).

@@ -7,6 +7,7 @@ An open scientific investigation platform for examining research integrity, trac
 Make the evidence behind scientific claims inspectable and challengeable by everyone.
 
 The platform is designed to help people investigate:
+
 - Where a scientific claim originated and how it became accepted.
 - Whether the underlying studies support the conclusions drawn from them.
 - Whether findings have been independently replicated, corrected, or retracted.

@@ -23,6 +23,7 @@
 An investigation contains a scoped claim and links to the current evidence and assessment records.
 
 The public representation should include:
+
 - Investigation identifier and URL slug.
 - Claim statement and claim type.
 - Scope dimensions that matter for interpreting the claim.
@@ -92,6 +93,7 @@ Use RFC 9457 Problem Details with a stable problem type, title, status, detail s
 Do not return stack traces, SQL errors, provider credentials, raw upstream payloads, or sensitive review notes to public clients. Log a correlation identifier and safe diagnostics server-side.
 
 Expected categories include:
+
 - invalid claim or identifier;
 - unsupported or ambiguous source identifier;
 - source provider unavailable or rate-limited;
@@ -121,6 +123,7 @@ Do not convert provider timeout or error into a successful empty search result.
 Operations that create or ingest records should accept an idempotency key where retrying could otherwise create duplicates.
 
 Every imported or AI-derived record should retain:
+
 - provider/source ID and version;
 - retrieval timestamp and content hash;
 - connector or tool version;

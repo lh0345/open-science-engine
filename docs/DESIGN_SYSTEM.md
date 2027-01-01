@@ -8,6 +8,7 @@
 The interface should feel like a calm, high-trust research workspace: editorial clarity, transparent source trails, and approachable explanations. It must not look like a sensationalist fact-checking site, a medical advice portal, or a social network that rewards outrage.
 
 The design should communicate:
+
 - carefulness rather than certainty;
 - evidence rather than popularity;
 - clear navigation rather than dashboard density;
@@ -20,6 +21,7 @@ The design should communicate:
 Use a restrained neutral base with one primary brand accent. Define colors as semantic design tokens rather than hard-coding them in individual components.
 
 Required semantic tokens:
+
 - page background and elevated surface;
 - primary and secondary text;
 - muted text and borders;
@@ -117,6 +119,7 @@ Explains technical language inline without losing context. Include a deeper defi
 A relationship graph is a navigation aid, not a proof display. Each edge must have a defined relation, scope, provenance, and source. Selecting an edge opens the evidence record.
 
 Charts must:
+
 - state the outcome, population, unit, timepoint, and uncertainty;
 - use scales that do not distort interpretation;
 - identify missing data and denominators;
@@ -128,6 +131,7 @@ Do not construct a pooled estimate or meta-analysis unless the underlying study 
 ## 7. States every feature must support
 
 Design and test:
+
 - loading;
 - empty (no records found);
 - no evidence identified in indexed sources;
@@ -149,6 +153,7 @@ Design and test:
 Use WCAG 2.2 AA as the design target and test against the applicable success criteria.
 
 Requirements include:
+
 - semantic landmarks and heading hierarchy;
 - all functionality keyboard-operable;
 - visible and unobscured focus;
@@ -165,6 +170,7 @@ Automated audits are only a baseline. Include manual keyboard and screen-reader 
 ## 9. UX quality gates
 
 A UI change is not complete until:
+
 - screenshots cover desktop and mobile layouts where relevant;
 - loading, empty, error, and partial-data states have been checked;
 - keyboard navigation and focus order work;

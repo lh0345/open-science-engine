@@ -27,7 +27,7 @@ An AI-generated summary, a large number of papers, citation counts, or majority 
 ## 2. Primary users and jobs
 
 | User | Primary job | What success looks like |
-|---|---|---|
+| --- | --- | --- |
 | Curious member of the public | Understand why a claim is believed and whether its evidence is convincing | Can follow the source trail and explain what is known and uncertain |
 | Student or educator | Learn how evidence, methods, and disagreement shape scientific knowledge | Can distinguish observation, interpretation, and hypothesis |
 | Researcher | Compare studies, inspect assumptions, and find gaps or conflicting results | Can export a reproducible evidence set with provenance |

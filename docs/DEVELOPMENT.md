@@ -37,7 +37,7 @@ The repository quality workflow runs on pull requests to `main`, pushes to `main
 
 - Markdown formatting with markdownlint-cli2.
 - Workflow syntax with actionlint.
-- GitHub Actions security patterns with zizmor.
+- GitHub Actions security patterns with zizmor. The audit is limited to workflow files because Dependabot version-update cooldown is not supported for the GitHub Actions ecosystem in the current GitHub options reference.
 - Secrets across reachable Git history with Gitleaks.
 
 Actions are pinned by full commit SHA. Keep release comments and pins synchronized. GitHub Actions workflow dependency lockfiles are now generally available; adopt one using GitHub's `gh actions-lock` tool rather than editing a lockfile manually.
@@ -55,7 +55,7 @@ actionlint -color
 go install github.com/zricethezav/gitleaks/v8@v8.30.1
 gitleaks git --redact --no-banner --log-opts="--all"
 
-uvx "zizmor@1.34.0" --format=github .
+uvx "zizmor@1.34.0" --collect=workflows --format=github .
 ```
 
 The CI workflow is the authoritative execution environment. Local results may differ with operating system and toolchain versions.

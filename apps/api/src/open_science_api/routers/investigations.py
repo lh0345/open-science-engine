@@ -641,7 +641,9 @@ def create_source_passage(
 
     if payload.excerpt_text is not None:
         if (
-            rights_assessment is None
+            payload.locator_status != "located"
+            or payload.locator is None
+            or rights_assessment is None
             or rights_assessment.content_type != "excerpt"
             or rights_assessment.review_status != "verified"
             or rights_assessment.storage_allowed is not True
@@ -654,16 +656,17 @@ def create_source_passage(
             raise HTTPException(
                 status_code=422,
                 detail=(
-                    "Excerpt text requires a verified, version-matched rights assessment "
-                    "that explicitly permits storage, display, and redistribution."
+                    "Excerpt text requires a located passage and a verified, "
+                    "version-matched rights assessment that explicitly permits "
+                    "storage, display, and redistribution."
                 ),
             )
 
-    passage_fingerprint_sha256 = _passage_fingerprint(payload)
+    passage_fingerprint = _passage_fingerprint(payload)
     passage = session.scalar(
         select(SourcePassage).where(
             SourcePassage.source_record_version_id == payload.source_record_version_id,
-            SourcePassage.passage_fingerprint_sha256 == passage_fingerprint_sha256,
+            SourcePassage.passage_fingerprint_sha256 == passage_fingerprint,
         )
     )
     if passage is None:
@@ -681,7 +684,7 @@ def create_source_passage(
                 if payload.locator is not None
                 else None
             ),
-            passage_fingerprint_sha256=passage_fingerprint_sha256,
+            passage_fingerprint_sha256=passage_fingerprint,
             stable_url=payload.stable_url,
             status_note=payload.status_note,
             content_sha256=payload.content_sha256,
@@ -694,35 +697,11 @@ def create_source_passage(
             extracted_at=payload.extracted_at,
         )
         session.add(passage)
-        session.flush()
-
-    existing_association = session.scalar(
-        select(EvidenceLinkPassage).where(
-            EvidenceLinkPassage.evidence_link_id == evidence_link_id,
-            EvidenceLinkPassage.source_passage_id == passage.id,
-        )
-    )
-    if existing_association is None:
-        session.add(
-            EvidenceLinkPassage(
-                evidence_link_id=evidence_link_id,
-                source_passage_id=passage.id,
-            )
-        )
 
     try:
-        session.commit()
-    except IntegrityError:
-        session.rollback()
-        passage = session.scalar(
-            select(SourcePassage).where(
-                SourcePassage.source_record_version_id
-                == payload.source_record_version_id,
-                SourcePassage.passage_fingerprint_sha256 == passage_fingerprint_sha256,
-            )
-        )
-        if passage is None:
-            raise
+        # Keep the unique passage insert and evidence-link association in one
+        # transaction so a concurrent duplicate is resolved as idempotent.
+        session.flush()
         existing_association = session.scalar(
             select(EvidenceLinkPassage).where(
                 EvidenceLinkPassage.evidence_link_id == evidence_link_id,
@@ -736,10 +715,59 @@ def create_source_passage(
                     source_passage_id=passage.id,
                 )
             )
-            session.commit()
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        passage = session.scalar(
+            select(SourcePassage).where(
+                SourcePassage.source_record_version_id
+                == payload.source_record_version_id,
+                SourcePassage.passage_fingerprint_sha256 == passage_fingerprint,
+            )
+        )
+        if passage is None:
+            raise
 
-    return session.scalar(
+        existing_association = session.scalar(
+            select(EvidenceLinkPassage).where(
+                EvidenceLinkPassage.evidence_link_id == evidence_link_id,
+                EvidenceLinkPassage.source_passage_id == passage.id,
+            )
+        )
+        if existing_association is None:
+            session.add(
+                EvidenceLinkPassage(
+                    evidence_link_id=evidence_link_id,
+                    source_passage_id=passage.id,
+                )
+            )
+            try:
+                session.commit()
+            except IntegrityError:
+                session.rollback()
+                passage = session.scalar(
+                    select(SourcePassage).where(
+                        SourcePassage.source_record_version_id
+                        == payload.source_record_version_id,
+                        SourcePassage.passage_fingerprint_sha256 == passage_fingerprint,
+                    )
+                )
+                if passage is None:
+                    raise
+                existing_association = session.scalar(
+                    select(EvidenceLinkPassage).where(
+                        EvidenceLinkPassage.evidence_link_id == evidence_link_id,
+                        EvidenceLinkPassage.source_passage_id == passage.id,
+                    )
+                )
+                if existing_association is None:
+                    raise
+
+    saved_passage = session.scalar(
         select(SourcePassage)
         .where(SourcePassage.id == passage.id)
         .options(selectinload(SourcePassage.rights_assessment))
     )
+    if saved_passage is None:
+        raise HTTPException(status_code=500, detail="Saved source passage could not be reloaded.")
+    return saved_passage

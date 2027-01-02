@@ -90,6 +90,7 @@ The following describes the intended connector lifecycle. It is not a claim that
 ### Current Crossref implementation
 
 The current DOI connector:
+
 - accepts normalized DOI identifiers and resolves them through a fixed HTTPS Crossref endpoint;
 - uses a bounded request timeout and disables redirects;
 - checks that the returned DOI matches the requested DOI;

@@ -585,6 +585,12 @@ def _passage_fingerprint(payload: SourcePassageCreate) -> str:
         "rights_assessment_id": payload.rights_assessment_id,
         "extractor_name": payload.extractor_name,
         "extractor_version": payload.extractor_version,
+        "extractor_configuration": payload.extractor_configuration,
+        "extracted_at": (
+            payload.extracted_at.isoformat()
+            if payload.extracted_at is not None
+            else None
+        ),
     }
     canonical = json.dumps(
         canonical_data,

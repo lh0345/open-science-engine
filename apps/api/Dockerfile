@@ -1,5 +1,5 @@
 FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
-FROM python:3.14.11-slim-bookworm AS runtime
+FROM python:3.15.3-slim-bookworm AS runtime
 
 COPY --from=uv /uv /uvx /bin/
 

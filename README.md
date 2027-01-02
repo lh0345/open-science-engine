@@ -26,7 +26,7 @@ The platform is designed to help people investigate:
 
 ## Project status
 
-**Pre-development.** This repository currently contains project and engineering documentation, not a working scientific integrity detector or validated research findings. Features will only be described as implemented after code, tests, and appropriate benchmarks exist.
+**Early implementation.** The first claim-investigation slice is being built: a scoped claim, DOI-based Crossref metadata lookup, and a source link that remains explicitly unassessed. The project does not yet provide scientific evidence grading, an integrity detector, or validated research findings.
 
 ## Start here
 
@@ -45,6 +45,22 @@ The platform is designed to help people investigate:
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 - [Governance](GOVERNANCE.md)
+
+## Run locally
+
+Requirements: Docker Compose v2, Node.js 26.13.0 for local web development, Python 3.14.11 and uv 0.14.0 for local API development.
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+docker compose ps
+```
+
+Open the web application at [http://localhost:3000](http://localhost:3000), the API documentation at [http://localhost:8000/docs](http://localhost:8000/docs), and the readiness endpoint at [http://localhost:8000/api/v1/health/ready](http://localhost:8000/api/v1/health/ready).
+
+The Compose configuration is for a trusted local machine only. It enables unauthenticated writes to let the first workflow be exercised; the API itself disables writes by default. Do not deploy this configuration to a public or shared environment. Authentication, authorization, abuse prevention, TLS, backups, and production secrets are not implemented yet.
+
+To stop the services without deleting the local database volume, run `docker compose down`. Do not use `docker compose down -v` unless you deliberately want to delete the local database.
 
 ## Contributing
 

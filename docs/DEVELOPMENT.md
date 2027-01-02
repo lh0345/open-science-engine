@@ -33,18 +33,22 @@ Do not treat an AI-generated review as the only review for consequential securit
 
 ## Baseline quality checks
 
-The repository quality workflow runs on pull requests to `main`, pushes to `main`, and manual dispatch. It currently checks:
+The repository quality workflow checks Markdown formatting, GitHub Actions syntax/security, and secrets in reachable Git history. It also checks the application by running:
 
 - Markdown formatting with markdownlint-cli2.
 - Workflow syntax with actionlint.
 - GitHub Actions security patterns with zizmor. The audit is limited to workflow files because Dependabot version-update cooldown is not supported for the GitHub Actions ecosystem in the current GitHub options reference.
 - Secrets across reachable Git history with Gitleaks.
+- API Ruff lint, pytest, and Alembic migration against PostgreSQL 18.7.
+- Web TypeScript type-check and production build using the Node version from `.nvmrc`.
+- Docker Compose syntax validation and API/web runtime image builds.
+- CodeQL analysis of Python and JavaScript/TypeScript, through the advanced workflow.
 
 Actions are pinned by full commit SHA. Keep release comments and pins synchronized. GitHub Actions workflow dependency lockfiles are now generally available; adopt one using GitHub's `gh actions-lock` tool rather than editing a lockfile manually.
 
 ### Run locally
 
-Requirements: Node.js 24, Go 1.26, and uv 0.14.0 or compatible newer versions.
+Requirements for the first app slice: Docker Compose v2; Node.js 26.13.0; Python 3.14.11; and uv 0.14.0. Go 1.26 is needed only for the repository's actionlint and Gitleaks checks.
 
 ```bash
 npx --yes markdownlint-cli2@0.25.0 "**/*.md"
@@ -58,11 +62,42 @@ gitleaks git --redact --no-banner --log-opts="--all"
 uvx "zizmor@1.34.0" --collect=workflows --format=github .
 ```
 
+### Run the application locally
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+docker compose ps
+```
+
+Use [http://localhost:3000](http://localhost:3000) for the web application, [http://localhost:8000/docs](http://localhost:8000/docs) for the API, and [http://localhost:8000/api/v1/health/ready](http://localhost:8000/api/v1/health/ready) for database readiness.
+
+The local Compose configuration explicitly enables unauthenticated writes so the first feature can be exercised on a trusted local machine. The API default is deny-write. Do not deploy the Compose configuration publicly. The write endpoints remain unavailable for public use until authentication, authorization, contribution abuse controls, and security review are implemented.
+
+To stop without removing data, run `docker compose down`. Avoid `docker compose down -v` unless you intentionally want to delete the named database volume.
+
 The CI workflow is the authoritative execution environment. Local results may differ with operating system and toolchain versions.
+
+### Run the application checks locally
+
+```bash
+cd apps/api
+uv sync --all-groups
+uv run ruff check .
+uv run pytest
+uv run alembic upgrade head
+
+cd ../..
+npm ci
+npm --workspace @open-science/web run typecheck
+npm --workspace @open-science/web run build
+```
+
+The API tests use an isolated SQLite database and a fake Crossref client. CI additionally runs Alembic against a real PostgreSQL 18.7 service. Tests must not depend on live scholarly-provider availability.
 
 ## Required checks
 
-As application code is introduced, add CI for formatting, linting, type checking, unit and integration tests, relevant end-to-end tests, build verification, dependency review, and language-appropriate static analysis. Add database migration checks when a database schema exists. Do not make a check required until it exists and has reported successfully. Never merge a failing required check.
+Do not make a check required until it has reported successfully on the default branch. Never merge a failing required check. Add end-to-end browser tests and dependency-review checks as the feature set grows.
 
 ## Merge and release
 
@@ -82,6 +117,14 @@ Prefer squash merging for ordinary feature branches. Use merge queues only when 
 
 Acceptance criteria met; tests and checks pass; documentation updated; relevant accessibility and security concerns addressed; PR reviewed and merged; intended deployment verified. If deployment is unavailable, state that explicitly.
 
-## Next application milestone
+## Current application slice
 
-After the repository license and settings are decided, build the first narrow vertical slice: a user can submit a public scientific claim, inspect its exact source references, and see a transparent evidence assessment that distinguishes source facts, platform interpretation, and unresolved questions.
+The first implementation branch builds:
+
+- scoped investigations that start as `not_assessed`;
+- Crossref DOI metadata resolution through a fixed provider endpoint;
+- a source link that defaults to `unclear`, without inferred support or contradiction;
+- deterministic API tests using a fake provider response;
+- API/database and web build checks in CI.
+
+It deliberately does not retrieve article abstracts or full text, grade evidence, make integrity findings, or expose public write access. See issue #7 for the complete milestone and acceptance criteria.

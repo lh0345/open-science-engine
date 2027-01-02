@@ -51,7 +51,10 @@ class Investigation(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "claim_type IN ('descriptive', 'causal', 'predictive', 'mechanistic', 'normative', 'other')",
+            (
+                "claim_type IN ('descriptive', 'causal', 'predictive', "
+                "'mechanistic', 'normative', 'other')"
+            ),
             name="ck_investigations_claim_type",
         ),
         CheckConstraint(

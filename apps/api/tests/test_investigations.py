@@ -1,3 +1,5 @@
+from open_science_api.database import get_session
+
 def create_claim(client):
     return client.post(
         "/api/v1/investigations",
@@ -198,3 +200,37 @@ def test_refresh_to_previous_metadata_records_a_new_version_event(client):
     assert len(source["versions"]) == 3
     assert source["versions"][0]["version_sha256"] == initial_hash
     assert source["versions"][2]["version_sha256"] == initial_hash
+
+
+def test_crossref_requests_run_without_an_open_database_transaction(client):
+    claim = create_claim(client).json()
+    session = client.app.state.session_factory()
+    delegate = client.app.state.crossref_client
+    provider_calls: list[str] = []
+
+    class TransactionCheckingCrossrefClient:
+        async def fetch_work(self, doi: str):
+            assert not session.in_transaction()
+            provider_calls.append(doi)
+            return await delegate.fetch_work(doi)
+
+    def override_session():
+        yield session
+
+    client.app.dependency_overrides[get_session] = override_session
+    client.app.state.crossref_client = TransactionCheckingCrossrefClient()
+
+    try:
+        attached = attach_source(client, claim["id"])
+        assert attached.status_code == 201
+        source_id = attached.json()["source"]["id"]
+
+        refreshed = client.post(f"/api/v1/sources/{source_id}/refresh")
+        assert refreshed.status_code == 200
+        assert provider_calls == [
+            "10.5555/example.2024.1",
+            "10.5555/example.2024.1",
+        ]
+    finally:
+        client.app.dependency_overrides.pop(get_session, None)
+        session.close()

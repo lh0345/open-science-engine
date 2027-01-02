@@ -2,7 +2,7 @@ name: open-science-engine
 
 services:
   db:
-    image: postgres:18.7-bookworm
+    image: postgres:19.0-bookworm
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-open_science}
       POSTGRES_USER: ${POSTGRES_USER:-open_science_dev}

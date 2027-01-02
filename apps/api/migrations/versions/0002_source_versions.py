@@ -42,11 +42,12 @@ def upgrade() -> None:
         sa.Column("metadata_snapshot", sa.JSON(), nullable=False),
         sa.Column("provider_indexed_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("retrieved_at", sa.DateTime(timezone=True), nullable=False),
-        sa.UniqueConstraint(
-            "source_record_id",
-            "version_sha256",
-            name="uq_source_record_versions_source_hash",
-        ),
+    )
+    op.create_index(
+        "ix_source_record_versions_source_hash",
+        "source_record_versions",
+        ["source_record_id", "version_sha256"],
+        unique=False,
     )
     op.create_index(
         "ix_source_record_versions_source_retrieved",
@@ -122,6 +123,10 @@ def upgrade() -> None:
 def downgrade() -> None:
     op.drop_index(
         "ix_source_record_versions_source_retrieved",
+        table_name="source_record_versions",
+    )
+    op.drop_index(
+        "ix_source_record_versions_source_hash",
         table_name="source_record_versions",
     )
     op.drop_table("source_record_versions")

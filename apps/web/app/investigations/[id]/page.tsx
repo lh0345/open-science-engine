@@ -1,6 +1,35 @@
 import { notFound } from "next/navigation";
 import { SourceAttachForm } from "@/components/source-attach-form";
 
+type SourceUpdateRelation = {
+  relationship_type: string;
+  update_type?: string;
+  doi: string;
+  label?: string;
+};
+
+type SourceMetadataSnapshot = {
+  provider: string;
+  doi: string;
+  title: string;
+  provider_indexed_at: string | null;
+  update_relations: SourceUpdateRelation[];
+  content_policy: {
+    abstract?: string;
+    full_text?: string;
+    figures?: string;
+    tables?: string;
+  };
+};
+
+type SourceRecordVersion = {
+  id: string;
+  version_sha256: string;
+  metadata_snapshot: SourceMetadataSnapshot;
+  provider_indexed_at: string | null;
+  retrieved_at: string;
+};
+
 type SourceRecord = {
   id: string;
   doi: string;
@@ -11,6 +40,9 @@ type SourceRecord = {
   container_title: string | null;
   source_url: string | null;
   license_url: string | null;
+  metadata_sha256: string;
+  retrieved_at: string;
+  versions: SourceRecordVersion[];
 };
 
 type EvidenceLink = {
@@ -18,6 +50,7 @@ type EvidenceLink = {
   relationship_type: "supports" | "contradicts" | "qualifies" | "unclear";
   rationale: string | null;
   exact_source_location: string | null;
+  created_at: string;
   source: SourceRecord;
 };
 
@@ -28,6 +61,7 @@ type Investigation = {
   scope: Record<string, string>;
   assessment_state: "not_assessed";
   created_at: string;
+  updated_at: string;
   evidence_links: EvidenceLink[];
 };
 
@@ -42,6 +76,90 @@ function authorSummary(authors: SourceRecord["authors"]): string {
     [author.given, author.family].filter(Boolean).join(" "),
   );
   return names.join(", ") + (authors.length > 3 ? " et al." : "");
+}
+
+function formatTimestamp(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toISOString();
+}
+
+function SourceVersionHistory({ source }: { source: SourceRecord }) {
+  const versions = source.versions ?? [];
+
+  return (
+    <details className="version-history">
+      <summary>
+        Source metadata history ({versions.length} {versions.length === 1 ? "version" : "versions"})
+      </summary>
+      {versions.length ? (
+        <ol className="version-list">
+          {versions.map((version, index) => {
+            const snapshot = version.metadata_snapshot;
+            const updateRelations = snapshot.update_relations ?? [];
+            return (
+              <li key={version.id} className="version-item">
+                <div className="version-heading">
+                  <strong>{index === 0 ? "Latest recorded metadata" : "Earlier metadata snapshot"}</strong>
+                  <span className="helper">SHA-256 · {version.version_sha256.slice(0, 12)}…</span>
+                </div>
+                <p className="helper">
+                  Retrieved{" "}
+                  <time dateTime={version.retrieved_at}>
+                    {formatTimestamp(version.retrieved_at)}
+                  </time>
+                </p>
+                {version.provider_indexed_at ? (
+                  <p className="helper">
+                    Provider indexed{" "}
+                    <time dateTime={version.provider_indexed_at}>
+                      {formatTimestamp(version.provider_indexed_at)}
+                    </time>
+                  </p>
+                ) : null}
+                {updateRelations.length ? (
+                  <div className="version-relations">
+                    <p className="helper">
+                      Provider-reported update relationships:
+                    </p>
+                    <ul>
+                      {updateRelations.map((relation, relationIndex) => (
+                        <li key={relation.relationship_type + relation.doi + relationIndex}>
+                          <span>
+                            {relation.update_type ?? relation.relationship_type}
+                            {relation.label ? ": " + relation.label : ""}
+                          </span>
+                          {" · "}
+                          <a
+                            href={"https://doi.org/" + relation.doi}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {relation.doi}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="helper">
+                      These are provider metadata links to related notices. They are
+                      not an independent review, a misconduct finding, or an assessment
+                      of this investigation&apos;s claim.
+                    </p>
+                  </div>
+                ) : (
+                  <p className="helper">No update relationships were supplied in this snapshot.</p>
+                )}
+                <p className="helper">
+                  Abstract and full-text content are not stored in this source snapshot.
+                </p>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p className="helper">No version history is available for this source record.</p>
+      )}
+    </details>
+  );
 }
 
 export default async function InvestigationPage({ params, searchParams }: Props) {
@@ -128,6 +246,7 @@ export default async function InvestigationPage({ params, searchParams }: Props)
                       <> · <a href={link.source.license_url} target="_blank" rel="noopener noreferrer">License metadata</a></>
                     ) : null}
                   </p>
+                  <SourceVersionHistory source={link.source} />
                 </article>
               ))}
             </div>

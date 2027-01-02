@@ -121,10 +121,10 @@ class SourceRecordVersion(Base):
     source: Mapped[SourceRecord] = relationship(back_populates="versions")
 
     __table_args__ = (
-        UniqueConstraint(
+        Index(
+            "ix_source_record_versions_source_hash",
             "source_record_id",
             "version_sha256",
-            name="uq_source_record_versions_source_hash",
         ),
         Index(
             "ix_source_record_versions_source_retrieved",

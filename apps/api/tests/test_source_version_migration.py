@@ -4,7 +4,7 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, inspect, text
 
 
 def test_source_version_migration_backfills_sanitized_snapshot(
@@ -51,6 +51,50 @@ def test_source_version_migration_backfills_sanitized_snapshot(
                 "retrieved_at": "2027-01-01 12:00:00",
             },
         )
+        connection.execute(
+            text(
+                """
+                INSERT INTO investigations (
+                    id, claim_statement, claim_type, scope, assessment_state,
+                    created_at, updated_at
+                ) VALUES (
+                    :id, :claim_statement, :claim_type, :scope, :assessment_state,
+                    :created_at, :updated_at
+                )
+                """
+            ),
+            {
+                "id": "legacy-investigation-1",
+                "claim_statement": "A sufficiently detailed legacy claim for migration.",
+                "claim_type": "descriptive",
+                "scope": json.dumps({"population": "Adults"}),
+                "assessment_state": "not_assessed",
+                "created_at": "2027-01-01 12:00:00",
+                "updated_at": "2027-01-01 12:00:00",
+            },
+        )
+        connection.execute(
+            text(
+                """
+                INSERT INTO evidence_links (
+                    id, investigation_id, source_record_id, relationship_type,
+                    rationale, exact_source_location, created_at
+                ) VALUES (
+                    :id, :investigation_id, :source_record_id, :relationship_type,
+                    :rationale, :exact_source_location, :created_at
+                )
+                """
+            ),
+            {
+                "id": "legacy-evidence-link-1",
+                "investigation_id": "legacy-investigation-1",
+                "source_record_id": "source-legacy-1",
+                "relationship_type": "unclear",
+                "rationale": None,
+                "exact_source_location": "Results, paragraph 4",
+                "created_at": "2027-01-01 12:00:00",
+            },
+        )
 
     command.upgrade(config, "head")
 
@@ -91,4 +135,31 @@ def test_source_version_migration_backfills_sanitized_snapshot(
     assert snapshot["content_policy"]["abstract"] == "not_stored"
     assert "abstract" not in snapshot
     assert snapshot["update_relations"] == []
+    with engine.connect() as connection:
+        database_inspection = inspect(connection)
+        assert database_inspection.has_table("source_rights_assessments")
+        assert database_inspection.has_table("source_passages")
+        assert database_inspection.has_table("evidence_link_passages")
+        passage_foreign_keys = database_inspection.get_foreign_keys("source_passages")
+        matching_rights_foreign_key = next(
+            foreign_key
+            for foreign_key in passage_foreign_keys
+            if foreign_key["referred_table"] == "source_rights_assessments"
+        )
+        assert matching_rights_foreign_key["constrained_columns"] == [
+            "rights_assessment_id",
+            "source_record_version_id",
+        ]
+        assert matching_rights_foreign_key["referred_columns"] == [
+            "id",
+            "source_record_version_id",
+        ]
+        legacy_location = connection.execute(
+            text(
+                "SELECT exact_source_location FROM evidence_links "
+                "WHERE id = :link_id"
+            ),
+            {"link_id": "legacy-evidence-link-1"},
+        ).scalar_one()
+    assert legacy_location == "Results, paragraph 4"
     engine.dispose()

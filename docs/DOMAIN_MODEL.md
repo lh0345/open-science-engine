@@ -108,21 +108,40 @@ Required fields:
 
 The direction belongs to the relationship between the specific evidence and the specific scoped claim. A study does not globally "support a topic."
 
+### SourceRightsAssessment
+
+Records a source-specific rights assessment for one content type in one exact `SourceRecordVersion`. Rights are not inferred from a DOI metadata field, a free-to-read page, or an article's inclusion in a repository.
+
+Store:
+
+- SourceRecordVersion ID and content type (metadata, abstract, full text, figure, table, supplement, dataset, or excerpt).
+- Access classification: unknown, public metadata, open access, or restricted.
+- License identifier and URL when supplied.
+- Separate nullable permissions for storage, display, text/data mining, and redistribution. Unknown is represented as null, not as allowed.
+- Review status (unverified, verified, disputed), verification URL, review basis, and timestamp.
+
+A positive permission requires a verified assessment with a timestamp and source-specific verification URL and basis. A provider-supplied license URL remains metadata until the relevant content-specific terms have been checked. The assessment is version-bound; a later metadata version does not silently inherit it. A recorded verified status is an attributable assertion in the application data, not legal advice or a universal determination. Public rights review is not enabled until authenticated contributors and review roles exist.
+
 ### SourcePassage
 
-Identifies the exact source location underpinning an extraction or assessment.
+Identifies an exact source location underpinning an extraction, evidence link, or assessment. A passage is bound to one `SourceRecordVersion`; it is not a free-floating citation.
 
 Store, when available:
 
-- SourceRecord ID and source version.
-- Page, section, paragraph, table, figure, supplement, or dataset location.
-- Stable publisher/PMC URL and fragment.
-- Text offsets or structured element identifiers.
-- Content hash for the extracted passage.
-- Retrieval and parsing version.
-- License/access constraints governing storage and display.
+- SourceRecordVersion ID and passage status: located, unavailable, or unverified.
+- A structured locator: page, section, subsection, paragraph, table, figure, supplement, dataset record, or document element.
+- Stable HTTPS source URL and fragment when a provider supplies one.
+- Text offsets with an explicit unit (Unicode code points or UTF-8 bytes) and SHA-256 of the exact content basis used for those offsets.
+- SHA-256 of the source content basis and a deterministic fingerprint of the recorded passage/extraction metadata.
+- Extractor name/version/configuration and extraction timestamp.
+- Optional short excerpt and its hash, only when a source-version- and content-specific rights assessment explicitly permits storage, display, and redistribution.
+- The rights assessment reference, when content is stored.
 
-If an exact location cannot be established, say so. Do not fabricate page numbers or quote locations.
+If an exact location cannot be established, record it as unavailable or unverified with a reason. Do not fabricate page numbers or quote locations. The application's excerpt length limit is technical, not a legal safe harbor.
+
+### EvidenceLinkPassage
+
+Joins an EvidenceLink to one or more SourcePassage records. The passage's source version must belong to the same SourceRecord as the evidence link, and any associated rights assessment must refer to that exact passage version. Adding a passage does not assign an evidence relationship or alter the claim assessment: those remain independently reviewed dimensions.
 
 ### Assessment
 

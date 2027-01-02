@@ -62,7 +62,7 @@ A contribution is a proposed change, not an immediate mutation of public scienti
 | GET | /api/v1/investigations/{id} | Read an investigation and its attached source links | Public |
 | POST | /api/v1/investigations/{id}/sources | Resolve a DOI through Crossref and attach source metadata | Disabled by default; enabled only in trusted local Compose |
 
-Source attachment stores bibliographic metadata, its provider identifier, a content hash, retrieval time, and available license URL metadata. It does not store the Crossref abstract or full text. The evidence relationship starts as `unclear`; no support, contradiction, or evidence assessment is inferred from a citation.
+Source attachment stores bibliographic metadata, its provider identifier, a content hash, retrieval time, available license URL metadata, and the first sanitized metadata version. Source records expose their normalized version history. A manual refresh fetches the same DOI from Crossref and appends a version only when the normalized snapshot changes. It does not store the Crossref abstract or full text. The evidence relationship starts as `unclear`; no support, contradiction, or evidence assessment is inferred from a citation.
 
 The application currently has no authentication or contribution-review system. Write operations are disabled unless `ALLOW_UNAUTHENTICATED_WRITES=true` is set in a trusted local development environment. Never set this variable on a public deployment.
 
@@ -72,6 +72,7 @@ The application currently has no authentication or contribution-review system. W
 | --- | --- | --- | --- |
 | GET | /api/v1/search?q=... | Search published investigations and source records | Public |
 | GET | /api/v1/sources/{id} | Read normalized source metadata and rights state | Public |
+| POST | /api/v1/sources/{id}/refresh | Refresh provider metadata and append a new normalized source version when it changes | Disabled by default; local development only |
 | GET | /api/v1/investigations/{id}/evidence | Read evidence links with filters and pagination | Public |
 | POST | /api/v1/investigations/{id}/contributions | Submit a sourced challenge or correction proposal | Authenticated |
 | GET | /api/v1/investigations/{id}/history | Read accepted changes and assessments | Public |

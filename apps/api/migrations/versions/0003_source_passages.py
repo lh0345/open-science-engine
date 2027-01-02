@@ -87,7 +87,7 @@ def upgrade() -> None:
         sa.Column("locator_status", sa.String(length=24), nullable=False),
         sa.Column("locator_type", sa.String(length=24), nullable=True),
         sa.Column("locator", sa.JSON(), nullable=True),
-        sa.Column("locator_sha256", sa.String(length=64), nullable=False),
+        sa.Column("passage_fingerprint_sha256", sa.String(length=64), nullable=False),
         sa.Column("stable_url", sa.String(length=2000), nullable=True),
         sa.Column("status_note", sa.String(length=1000), nullable=True),
         sa.Column("content_sha256", sa.String(length=64), nullable=True),
@@ -106,8 +106,8 @@ def upgrade() -> None:
         sa.Column("recorded_at", sa.DateTime(timezone=True), nullable=False),
         sa.UniqueConstraint(
             "source_record_version_id",
-            "locator_sha256",
-            name="uq_source_passages_version_locator",
+            "passage_fingerprint_sha256",
+            name="uq_source_passages_version_fingerprint",
         ),
         sa.CheckConstraint(
             "locator_status IN ('located', 'unavailable', 'unverified')",

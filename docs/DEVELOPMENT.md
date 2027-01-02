@@ -33,12 +33,15 @@ Do not treat an AI-generated review as the only review for consequential securit
 
 ## Baseline quality checks
 
-The repository quality workflow runs on pull requests to `main`, pushes to `main`, and manual dispatch. It currently checks:
+The repository quality workflow checks Markdown formatting, GitHub Actions syntax/security, and secrets in reachable Git history. It also checks the application by running:
 
 - Markdown formatting with markdownlint-cli2.
 - Workflow syntax with actionlint.
 - GitHub Actions security patterns with zizmor. The audit is limited to workflow files because Dependabot version-update cooldown is not supported for the GitHub Actions ecosystem in the current GitHub options reference.
 - Secrets across reachable Git history with Gitleaks.
+- API Ruff lint, pytest, and Alembic migration against PostgreSQL 18.7.
+- Web TypeScript type-check and production build using the Node version from `.nvmrc`.
+- CodeQL analysis of Python and JavaScript/TypeScript, through the advanced workflow.
 
 Actions are pinned by full commit SHA. Keep release comments and pins synchronized. GitHub Actions workflow dependency lockfiles are now generally available; adopt one using GitHub's `gh actions-lock` tool rather than editing a lockfile manually.
 
@@ -74,9 +77,26 @@ To stop without removing data, run `docker compose down`. Avoid `docker compose 
 
 The CI workflow is the authoritative execution environment. Local results may differ with operating system and toolchain versions.
 
+### Run the application checks locally
+
+```bash
+cd apps/api
+uv sync --all-groups
+uv run ruff check .
+uv run pytest
+uv run alembic upgrade head
+
+cd ../..
+npm ci
+npm --workspace @open-science/web run typecheck
+npm --workspace @open-science/web run build
+```
+
+The API tests use an isolated SQLite database and a fake Crossref client. CI additionally runs Alembic against a real PostgreSQL 18.7 service. Tests must not depend on live scholarly-provider availability.
+
 ## Required checks
 
-As application code is introduced, add CI for formatting, linting, type checking, unit and integration tests, relevant end-to-end tests, build verification, dependency review, and language-appropriate static analysis. Add database migration checks when a database schema exists. Do not make a check required until it exists and has reported successfully. Never merge a failing required check.
+Do not make a check required until it has reported successfully on the default branch. Never merge a failing required check. Add end-to-end browser tests and dependency-review checks as the feature set grows.
 
 ## Merge and release
 

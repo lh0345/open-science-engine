@@ -28,6 +28,21 @@ Required concepts:
 
 The external source is authoritative for its own record. The platform stores a normalized representation and an immutable retrieval snapshot/hash where permitted.
 
+### SourceRecordVersion
+
+An immutable, append-only snapshot of the normalized provider metadata for a SourceRecord.
+
+Store:
+- SourceRecord ID and provider.
+- SHA-256 hash of the normalized, permitted metadata snapshot.
+- Snapshot of bibliographic metadata, provider update relationships, and the license URL supplied by the provider.
+- Provider-indexed timestamp when supplied.
+- Retrieval timestamp.
+
+Do not store raw Crossref responses in the version snapshot. Abstracts and full text are explicitly excluded. A license URL is recorded as provider metadata; it is not itself a rights assessment. A new version is created only when the normalized snapshot changes. Repeated refreshes of unchanged metadata do not create duplicate versions.
+
+The version history does not itself assess a claim. A correction or retraction relation must link to the notice and remain distinct from an evidence assessment or a misconduct finding.
+
 ### Study
 
 Represents the research activity described by one or more source records.

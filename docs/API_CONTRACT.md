@@ -1,6 +1,6 @@
 # Initial API contract
 
-**Status:** Proposed contract for the first claim-investigation slice  
+**Status:** Contract reference for the implemented local-development baseline and proposed future extensions  
 **Version:** v1  
 **Transport:** HTTPS, JSON, UTF-8
 

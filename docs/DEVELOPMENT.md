@@ -41,7 +41,7 @@ The repository quality workflow checks Markdown formatting, GitHub Actions synta
 - Secrets across reachable Git history with Gitleaks.
 - API Ruff lint, pytest, and Alembic migration against PostgreSQL 18.7.
 - Web TypeScript type-check and production build using the Node version from `.nvmrc`.
-- Docker Compose syntax validation and API/web runtime image builds.
+- Docker Compose syntax validation, API/web runtime image builds, and a full Compose smoke test that creates an investigation and reads it back through the server-rendered web page.
 - CodeQL analysis of Python and JavaScript/TypeScript, through the advanced workflow.
 
 Actions are pinned by full commit SHA. Keep release comments and pins synchronized. GitHub Actions workflow dependency lockfiles are now generally available; adopt one using GitHub's `gh actions-lock` tool rather than editing a lockfile manually.
@@ -72,7 +72,7 @@ docker compose ps
 
 Use [http://localhost:3000](http://localhost:3000) for the web application, [http://localhost:8000/docs](http://localhost:8000/docs) for the API, and [http://localhost:8000/api/v1/health/ready](http://localhost:8000/api/v1/health/ready) for database readiness.
 
-The local Compose configuration explicitly enables unauthenticated writes so the first feature can be exercised on a trusted local machine. The API default is deny-write. Do not deploy the Compose configuration publicly. The write endpoints remain unavailable for public use until authentication, authorization, contribution abuse controls, and security review are implemented.
+The checked-in `.env.example` explicitly opts into unauthenticated writes for trusted local development. Copy it to `.env` only on a trusted local machine. Compose itself defaults `ALLOW_UNAUTHENTICATED_WRITES` to `false` when the variable is absent, and the API also denies writes by default. This fail-closed fallback helps prevent a bare Compose launch from enabling writes unintentionally. Do not deploy this development Compose configuration publicly. The write endpoints remain unavailable for public use until authentication, authorization, contribution abuse controls, and security review are implemented.
 
 To stop without removing data, run `docker compose down`. Avoid `docker compose down -v` unless you intentionally want to delete the named database volume.
 
@@ -93,7 +93,7 @@ npm --workspace @open-science/web run typecheck
 npm --workspace @open-science/web run build
 ```
 
-The API tests use an isolated SQLite database and a fake Crossref client. CI additionally runs Alembic against a real PostgreSQL 18.7 service. Tests must not depend on live scholarly-provider availability.
+The API tests use an isolated SQLite database and a fake Crossref client. CI additionally runs Alembic against a real PostgreSQL 18.7 service and smoke-tests the complete Compose stack with a deterministic test claim. No CI test depends on live scholarly-provider availability.
 
 ## Required checks
 
@@ -119,12 +119,14 @@ Acceptance criteria met; tests and checks pass; documentation updated; relevant 
 
 ## Current application slice
 
-The first implementation branch builds:
+The initial Stage 1 application is merged into `main` by PR #8. It provides scoped investigations that start as `not_assessed`, fixed-endpoint Crossref DOI resolution, and source links that begin as `unclear` without inferred support or contradiction.
 
-- scoped investigations that start as `not_assessed`;
-- Crossref DOI metadata resolution through a fixed provider endpoint;
-- a source link that defaults to `unclear`, without inferred support or contradiction;
-- deterministic API tests using a fake provider response;
-- API/database and web build checks in CI.
+The source-provenance follow-up in PR #19 adds normalized, append-only application-level metadata versions, a backfill migration, provider-reported update relationships, and controlled source refresh/read endpoints. A new version is recorded when the current normalized snapshot changes, including a return to a previously observed snapshot; repeated refreshes of unchanged current metadata do not create another version. Abstracts, full text, figures, and tables are excluded from stored snapshots. A provider-supplied license URL is metadata, not a rights determination.
 
-It deliberately does not retrieve article abstracts or full text, grade evidence, make integrity findings, or expose public write access. See issue #7 for the complete milestone and acceptance criteria.
+The application still does not grade evidence, make integrity findings, or expose public write access. Local Compose enables unauthenticated writes only on loopback for development; the API denies writes by default. Public authentication and the sourced challenge/review workflow remain Stage 2 in [issue #12](https://github.com/lh0345/open-science-engine/issues/12), linked from milestone [issue #7](https://github.com/lh0345/open-science-engine/issues/7).
+
+## Source passage and rights provenance slice
+
+The source-provenance follow-up adds version-specific `SourceRightsAssessment` records, structured `SourcePassage` locators, and many-to-many links from evidence links to passages. Locators may identify pages, sections, paragraphs, tables, figures, supplements, dataset records, or document elements. Character offsets require an explicit unit and hash of the exact content basis. Passage records retain source-version and extraction provenance.
+
+Provider-supplied license URLs are not treated as permissions. Excerpt storage is guarded by a same-version rights record whose verified permissions explicitly allow storage, display, and redistribution. The 500-character excerpt cap is an application limit, not a legal safe harbor. The current change does not fetch full text, figures, or tables; it does not add a parser, an observation extractor, a reviewer workflow, or public write access. New write endpoints inherit the fail-closed local write guard. The current rights verification status is a stored assertion, not a legal or scientific verdict.

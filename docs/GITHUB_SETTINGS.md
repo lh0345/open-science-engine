@@ -6,12 +6,13 @@ This file is the operational checklist for `lh0345/open-science-engine`. It dist
 
 - Public, user-owned repository.
 - Default branch: `main`.
-- `main` was not protected when checked.
-- No repository rulesets were present when checked.
-- Squash, merge-commit, and rebase merging were all allowed.
-- The engineering foundation, product specification, and Dependabot action-pin update have been merged.
-- Repository rulesets are still absent and `main` is not protected as of the check performed for the first application PR.
-- Repository-level GitHub settings are not stored in Git and must be verified in GitHub after applying them.
+- Application/runtime baseline reviewed for this settings checklist: `bebc35576195f622042fe6c0f0fd064abc35bbe5` (PR #24). PR #25 subsequently refreshed this settings document; verify the latest `main` commit and its check runs before changing repository settings.
+- The repository rulesets endpoint returned no active rulesets. The classic branch-protection endpoint was not accessible to the audit integration (HTTP 403), so this audit cannot independently confirm whether a classic branch-protection rule exists. The owner must verify the effective protection in **Settings → Rules**.
+- Squash, merge-commit, and rebase merging are currently allowed; only squash merging is intended. Automatically deleting merged head branches is currently disabled.
+- Merged work includes the engineering foundation, product/domain/API specification, Stage 1 application, full-stack Compose smoke test, source metadata version history, fail-closed Compose write default, provider-neutral OIDC architecture (PR #21), identity-provider/client evaluation (PR #22), refreshed settings checklist (PR #23 and PR #25), and repository-wide copy/runtime/API quality work (PR #24).
+- All eight CI/CodeQL check contexts listed below completed successfully on the latest merged `main` commit.
+- Repository rulesets, branch protection, merge-method restrictions, automatic branch deletion and remaining security settings must be verified/applied by the repository owner in GitHub Settings.
+- Repository-level GitHub settings are not stored in Git and must be rechecked after changes.
 
 ## 1. Protect `main`
 
@@ -26,17 +27,18 @@ In **Settings → Rules → Rulesets**, create a branch ruleset:
 - Require a pull request before merging: enabled.
 - Require conversation resolution: enabled.
 - Require linear history: enabled.
-- Require status checks: add the exact check names after the first successful workflow run:
+- Require status checks. The following exact contexts have completed successfully on the latest merged `main` commit:
 
   - `markdownlint`
   - `workflow-security`
   - `secret-scan`
   - `api`
   - `web`
+  - `container-build`
   - `Analyze python`
   - `Analyze javascript-typescript`
 
-Add only checks that have completed successfully on the default branch. The workflow names above may be adjusted if GitHub reports a different exact status context. Require branches to be up to date before merging once the check names are stable.
+Add only checks that have completed successfully on the default branch. Require branches to be up to date before merging after verifying that the ruleset reports these exact contexts.
 
 ### Review policy for a solo maintainer
 
@@ -83,11 +85,11 @@ Do not also enable CodeQL default setup: advanced and default setup should not b
 
 After merging the workflow that first introduces these checks:
 
-1. Open a small documentation-only test PR.
-2. Confirm all three checks appear and complete.
-3. Confirm secret scanning reports no unintended findings.
-4. Add those exact check names to the `main` ruleset.
-5. Open a test PR and verify direct pushes to `main` are rejected.
-6. Verify a failing check blocks merging.
+1. Confirm the latest successful `main` commit has green `markdownlint`, `workflow-security`, `secret-scan`, `api`, `web`, and `container-build` checks.
+2. Confirm CodeQL reports successful `Analyze python` and `Analyze javascript-typescript` checks.
+3. Create an active ruleset targeting `main` and add those exact successful check names.
+4. Open a test PR and verify direct pushes and force pushes to `main` are rejected.
+5. Verify a failing required check blocks merging.
+6. Enable the documented Dependabot, secret-scanning, push-protection (where available), and private vulnerability-reporting settings.
 
 Do not require a status check that has not run successfully at least once.

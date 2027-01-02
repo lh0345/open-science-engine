@@ -182,7 +182,7 @@ jobs:
           curl --fail --silent --show-error --retry 10 --retry-delay 2 --retry-connrefused \
             http://127.0.0.1:8000/api/v1/health/ready
 
-          home_page="$(curl --fail --silent --show-error http://127.0.0.1:3000/)"
+          home_page="$(curl --fail --silent --show-error --retry 10 --retry-delay 2 --retry-connrefused http://127.0.0.1:3000/)"
           grep --fixed-strings "Follow a claim back to its evidence." <<< "$home_page"
 
           payload="$(jq -n \

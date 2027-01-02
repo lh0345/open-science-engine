@@ -4,7 +4,6 @@ from urllib.parse import quote, unquote, urlparse
 
 import httpx
 
-
 _DOI_PATTERN = re.compile(r"^10\.\d{4,9}/[^\s]+$", re.IGNORECASE)
 _ALLOWED_DOI_HOSTS = {"doi.org", "dx.doi.org"}
 

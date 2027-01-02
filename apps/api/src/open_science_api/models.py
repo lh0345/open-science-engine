@@ -1,13 +1,13 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     DateTime,
     ForeignKey,
     Index,
     Integer,
-    JSON,
     String,
     UniqueConstraint,
 )
@@ -15,7 +15,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def new_id() -> str:
@@ -43,7 +43,7 @@ class Investigation(Base):
         DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now
     )
 
-    evidence_links: Mapped[list["EvidenceLink"]] = relationship(
+    evidence_links: Mapped[list[EvidenceLink]] = relationship(
         back_populates="investigation",
         cascade="all, delete-orphan",
         lazy="selectin",
@@ -83,7 +83,7 @@ class SourceRecord(Base):
         DateTime(timezone=True), nullable=False, default=utc_now
     )
 
-    evidence_links: Mapped[list["EvidenceLink"]] = relationship(
+    evidence_links: Mapped[list[EvidenceLink]] = relationship(
         back_populates="source",
         cascade="all, delete-orphan",
     )

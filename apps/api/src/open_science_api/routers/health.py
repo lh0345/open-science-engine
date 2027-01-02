@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 from open_science_api.database import get_session
 from open_science_api.schemas import HealthRead
 
-
 router = APIRouter(tags=["health"])
 
 

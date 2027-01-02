@@ -1,6 +1,6 @@
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlparse
 
@@ -22,7 +22,6 @@ from open_science_api.schemas import (
     InvestigationRead,
     SourceResolveRequest,
 )
-
 
 router = APIRouter(tags=["investigations"])
 
@@ -136,7 +135,7 @@ def _get_or_create_source(
         source_url=_safe_http_url(message.get("URL")),
         license_url=_license_from_message(message),
         metadata_sha256=metadata_hash,
-        retrieved_at=datetime.now(timezone.utc),
+        retrieved_at=datetime.now(UTC),
     )
     session.add(source)
     session.flush()
@@ -245,7 +244,7 @@ async def attach_source(
         rationale=None,
         exact_source_location=None,
     )
-    investigation.updated_at = datetime.now(timezone.utc)
+    investigation.updated_at = datetime.now(UTC)
     session.add(link)
     try:
         session.commit()

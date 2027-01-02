@@ -15,7 +15,7 @@ def build_engine(database_url: str) -> Engine:
     return create_engine(database_url, **kwargs)
 
 
-def get_session(request: Request) -> Generator[Session, None, None]:
+def get_session(request: Request) -> Generator[Session]:
     session_factory: sessionmaker[Session] = request.app.state.session_factory
     with session_factory() as session:
         yield session

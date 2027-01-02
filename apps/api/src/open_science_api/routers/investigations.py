@@ -17,16 +17,23 @@ from open_science_api.crossref import (
 from open_science_api.database import get_session
 from open_science_api.models import (
     EvidenceLink,
+    EvidenceLinkPassage,
     Investigation,
+    SourcePassage,
     SourceRecord,
     SourceRecordVersion,
+    SourceRightsAssessment,
 )
 from open_science_api.schemas import (
     EvidenceLinkRead,
     InvestigationCreate,
     InvestigationRead,
+    SourcePassageCreate,
+    SourcePassageRead,
     SourceRecordRead,
     SourceResolveRequest,
+    SourceRightsAssessmentCreate,
+    SourceRightsAssessmentRead,
 )
 
 router = APIRouter(tags=["investigations"])
@@ -360,7 +367,11 @@ def read_investigation(
         .options(
             selectinload(Investigation.evidence_links)
             .selectinload(EvidenceLink.source)
-            .selectinload(SourceRecord.versions)
+            .selectinload(SourceRecord.versions),
+            selectinload(Investigation.evidence_links)
+            .selectinload(EvidenceLink.passage_links)
+            .selectinload(EvidenceLinkPassage.passage)
+            .selectinload(SourcePassage.rights_assessment),
         )
     )
     investigation = session.scalar(statement)
@@ -504,3 +515,231 @@ async def attach_source(
 
     session.refresh(link)
     return link
+
+
+@router.post(
+    "/sources/{source_record_id}/versions/{source_record_version_id}/rights-assessments",
+    response_model=SourceRightsAssessmentRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_write_access)],
+)
+def record_source_rights_assessment(
+    source_record_id: str,
+    source_record_version_id: str,
+    payload: SourceRightsAssessmentCreate,
+    session: Session = Depends(get_session),
+) -> SourceRightsAssessment:
+    if payload.source_record_version_id != source_record_version_id:
+        raise HTTPException(
+            status_code=422,
+            detail="The rights assessment must reference the version in the request path.",
+        )
+    version = session.scalar(
+        select(SourceRecordVersion).where(
+            SourceRecordVersion.id == source_record_version_id,
+            SourceRecordVersion.source_record_id == source_record_id,
+        )
+    )
+    if version is None:
+        raise HTTPException(status_code=404, detail="Source record version not found.")
+
+    assessment = SourceRightsAssessment(
+        source_record_version_id=source_record_version_id,
+        content_type=payload.content_type,
+        access_classification=payload.access_classification,
+        license_identifier=payload.license_identifier,
+        license_url=payload.license_url,
+        verification_url=payload.verification_url,
+        storage_allowed=payload.storage_allowed,
+        display_allowed=payload.display_allowed,
+        text_mining_allowed=payload.text_mining_allowed,
+        redistribution_allowed=payload.redistribution_allowed,
+        review_status=payload.review_status,
+        review_basis=payload.review_basis,
+        verified_at=payload.verified_at,
+    )
+    session.add(assessment)
+    session.commit()
+    session.refresh(assessment)
+    return assessment
+
+
+def _passage_fingerprint(payload: SourcePassageCreate) -> str:
+    excerpt_hash = (
+        hashlib.sha256(payload.excerpt_text.encode("utf-8")).hexdigest()
+        if payload.excerpt_text is not None
+        else None
+    )
+    canonical_data = {
+        "locator_status": payload.locator_status,
+        "locator_type": payload.locator_type,
+        "locator": (
+            payload.locator.model_dump(exclude_none=True)
+            if payload.locator is not None
+            else None
+        ),
+        "stable_url": payload.stable_url,
+        "status_note": payload.status_note,
+        "content_sha256": payload.content_sha256,
+        "excerpt_sha256": excerpt_hash,
+        "rights_assessment_id": payload.rights_assessment_id,
+        "extractor_name": payload.extractor_name,
+        "extractor_version": payload.extractor_version,
+    }
+    canonical = json.dumps(
+        canonical_data,
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+@router.post(
+    "/evidence-links/{evidence_link_id}/passages",
+    response_model=SourcePassageRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_write_access)],
+)
+def create_source_passage(
+    evidence_link_id: str,
+    payload: SourcePassageCreate,
+    session: Session = Depends(get_session),
+) -> SourcePassage:
+    evidence_link = session.scalar(
+        select(EvidenceLink).where(EvidenceLink.id == evidence_link_id)
+    )
+    if evidence_link is None:
+        raise HTTPException(status_code=404, detail="Evidence link not found.")
+
+    source_version = session.scalar(
+        select(SourceRecordVersion).where(
+            SourceRecordVersion.id == payload.source_record_version_id,
+            SourceRecordVersion.source_record_id == evidence_link.source_record_id,
+        )
+    )
+    if source_version is None:
+        raise HTTPException(
+            status_code=422,
+            detail="The passage source version must belong to the evidence link's source.",
+        )
+
+    rights_assessment: SourceRightsAssessment | None = None
+    if payload.rights_assessment_id is not None:
+        rights_assessment = session.get(
+            SourceRightsAssessment, payload.rights_assessment_id
+        )
+        if (
+            rights_assessment is None
+            or rights_assessment.source_record_version_id
+            != payload.source_record_version_id
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail="The rights assessment must belong to the selected source version.",
+            )
+
+    if payload.excerpt_text is not None:
+        if (
+            rights_assessment is None
+            or rights_assessment.content_type != "excerpt"
+            or rights_assessment.review_status != "verified"
+            or rights_assessment.storage_allowed is not True
+            or rights_assessment.display_allowed is not True
+            or rights_assessment.redistribution_allowed is not True
+            or rights_assessment.verified_at is None
+            or not rights_assessment.verification_url
+            or not rights_assessment.review_basis
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    "Excerpt text requires a verified, version-matched rights assessment "
+                    "that explicitly permits storage, display, and redistribution."
+                ),
+            )
+
+    locator_sha256 = _passage_fingerprint(payload)
+    passage = session.scalar(
+        select(SourcePassage).where(
+            SourcePassage.source_record_version_id == payload.source_record_version_id,
+            SourcePassage.locator_sha256 == locator_sha256,
+        )
+    )
+    if passage is None:
+        excerpt_hash = (
+            hashlib.sha256(payload.excerpt_text.encode("utf-8")).hexdigest()
+            if payload.excerpt_text is not None
+            else None
+        )
+        passage = SourcePassage(
+            source_record_version_id=payload.source_record_version_id,
+            locator_status=payload.locator_status,
+            locator_type=payload.locator_type,
+            locator=(
+                payload.locator.model_dump(exclude_none=True)
+                if payload.locator is not None
+                else None
+            ),
+            locator_sha256=locator_sha256,
+            stable_url=payload.stable_url,
+            status_note=payload.status_note,
+            content_sha256=payload.content_sha256,
+            excerpt_text=payload.excerpt_text,
+            excerpt_sha256=excerpt_hash,
+            rights_assessment_id=payload.rights_assessment_id,
+            extractor_name=payload.extractor_name,
+            extractor_version=payload.extractor_version,
+            extractor_configuration=payload.extractor_configuration,
+            extracted_at=payload.extracted_at,
+        )
+        session.add(passage)
+        session.flush()
+
+    existing_association = session.scalar(
+        select(EvidenceLinkPassage).where(
+            EvidenceLinkPassage.evidence_link_id == evidence_link_id,
+            EvidenceLinkPassage.source_passage_id == passage.id,
+        )
+    )
+    if existing_association is None:
+        session.add(
+            EvidenceLinkPassage(
+                evidence_link_id=evidence_link_id,
+                source_passage_id=passage.id,
+            )
+        )
+
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        passage = session.scalar(
+            select(SourcePassage).where(
+                SourcePassage.source_record_version_id
+                == payload.source_record_version_id,
+                SourcePassage.locator_sha256 == locator_sha256,
+            )
+        )
+        if passage is None:
+            raise
+        existing_association = session.scalar(
+            select(EvidenceLinkPassage).where(
+                EvidenceLinkPassage.evidence_link_id == evidence_link_id,
+                EvidenceLinkPassage.source_passage_id == passage.id,
+            )
+        )
+        if existing_association is None:
+            session.add(
+                EvidenceLinkPassage(
+                    evidence_link_id=evidence_link_id,
+                    source_passage_id=passage.id,
+                )
+            )
+            session.commit()
+
+    return session.scalar(
+        select(SourcePassage)
+        .where(SourcePassage.id == passage.id)
+        .options(selectinload(SourcePassage.rights_assessment))
+    )

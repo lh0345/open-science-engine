@@ -106,9 +106,7 @@ def test_refresh_appends_metadata_change_without_changing_claim_assessment(clien
     assert refreshed.status_code == 200
     source = refreshed.json()
     assert source["title"] == "A corrected bibliographic title"
-    assert len(source["versions"]) == 3
-    assert source["versions"][0]["version_sha256"] == initial_hash
-    assert source["versions"][2]["version_sha256"] == initial_hash
+    assert len(source["versions"]) == 2
     assert source["versions"][0]["metadata_snapshot"]["title"] == (
         "A corrected bibliographic title"
     )
@@ -197,4 +195,6 @@ def test_refresh_to_previous_metadata_records_a_new_version_event(client):
     source = restored.json()
     assert source["title"] == "A carefully scoped example research record"
     assert source["metadata_sha256"] == initial_hash
-    assert len(source["versions"]) == 2
+    assert len(source["versions"]) == 3
+    assert source["versions"][0]["version_sha256"] == initial_hash
+    assert source["versions"][2]["version_sha256"] == initial_hash

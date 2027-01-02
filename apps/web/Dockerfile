@@ -1,4 +1,4 @@
-FROM node:26.13.0-bookworm-slim AS dependencies
+FROM node:26.15.1-bookworm-slim AS dependencies
 WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY apps/web/package.json ./apps/web/package.json

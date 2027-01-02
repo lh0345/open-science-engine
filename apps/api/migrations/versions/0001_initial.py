@@ -26,7 +26,10 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
         sa.CheckConstraint(
-            "claim_type IN ('descriptive', 'causal', 'predictive', 'mechanistic', 'normative', 'other')",
+            (
+                "claim_type IN ('descriptive', 'causal', 'predictive', "
+                "'mechanistic', 'normative', 'other')"
+            ),
             name="ck_investigations_claim_type",
         ),
         sa.CheckConstraint(

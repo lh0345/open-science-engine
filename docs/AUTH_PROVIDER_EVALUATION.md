@@ -35,13 +35,13 @@ A provider failing the API-audience requirement is not acceptable merely because
 
 ### Auth0 — managed-service candidate
 
-#### Strengths
+#### Strengths — Auth0
 
 - The documented Authorization Code flow for a custom API requests an explicit API audience and scopes. The resulting access token is intended for that API; Auth0's API guidance requires validation of its signature, audience and permissions.
 - Auth0 documentation distinguishes ID tokens from access tokens and explicitly warns that ID tokens must not be used to access an API.
 - Auth0's current FAQ lists selectable tenant data regions including the EU.
 
-#### Trade-offs and checks before adoption
+#### Trade-offs and checks before adoption — Auth0
 
 - It introduces an external identity-service dependency and vendor-specific tenant configuration.
 - The owner must review current plan limits and pricing, the applicable data-processing agreement, the exact data stored in the selected region, subprocessors, support level, recovery/export and migration options.
@@ -52,13 +52,13 @@ A provider failing the API-audience requirement is not acceptable merely because
 
 ### Keycloak — self-hosted candidate
 
-#### Strengths
+#### Strengths — Keycloak
 
 - Supports OIDC Authorization Code flow and PKCE.
 - Its audience protocol mapper can add a dedicated resource-server/client identifier or a configured custom audience to the access token.
 - It gives the operator control over deployment location, configuration, signing keys, backups and upgrades.
 
-#### Trade-offs and checks before adoption
+#### Trade-offs and checks before adoption — Keycloak
 
 - The project would operate a security-critical service. That includes timely patching, hardened deployment, TLS, durable storage, signing-key protection and rotation, backups and restore drills, monitoring, capacity, email delivery, account recovery, incident response and high availability appropriate to the service.
 - A dedicated API/resource-server audience and separate client configuration must be explicitly configured and tested. Do not reuse the frontend client as the API resource server.
@@ -68,13 +68,13 @@ A provider failing the API-audience requirement is not acceptable merely because
 
 ### ZITADEL — alternative managed/self-hosted candidate
 
-#### Strengths
+#### Strengths — ZITADEL
 
 - Provides OIDC Authorization Code login and supports audience-scoped access between separate frontend and backend projects.
 - Its documented frontend-to-backend pattern adds the backend project audience to the authentication request and has the backend validate the token through the provider's introspection endpoint.
 - The introspection response provides token activity and relevant audience, issuer and expiry information.
 
-#### Trade-offs and checks before adoption
+#### Trade-offs and checks before adoption — ZITADEL
 
 - The integration path must be tested with the actual application/client configuration; the documented backend-project pattern uses introspection, so its latency, availability, caching policy and behavior during provider outages need explicit design.
 - Confirm whether the selected deployment and token configuration gives the desired JWT or opaque-token behavior; do not assume that every access token can be locally verified as a JWT.

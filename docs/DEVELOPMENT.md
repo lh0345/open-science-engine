@@ -72,7 +72,7 @@ docker compose ps
 
 Use [http://localhost:3000](http://localhost:3000) for the web application, [http://localhost:8000/docs](http://localhost:8000/docs) for the API, and [http://localhost:8000/api/v1/health/ready](http://localhost:8000/api/v1/health/ready) for database readiness.
 
-The local Compose configuration explicitly enables unauthenticated writes so the first feature can be exercised on a trusted local machine. The API default is deny-write. Do not deploy the Compose configuration publicly. The write endpoints remain unavailable for public use until authentication, authorization, contribution abuse controls, and security review are implemented.
+The checked-in `.env.example` explicitly opts into unauthenticated writes for trusted local development. Copy it to `.env` only on a trusted local machine. Compose itself defaults `ALLOW_UNAUTHENTICATED_WRITES` to `false` when the variable is absent, and the API also denies writes by default. This fail-closed fallback helps prevent a bare Compose launch from enabling writes unintentionally. Do not deploy this development Compose configuration publicly. The write endpoints remain unavailable for public use until authentication, authorization, contribution abuse controls, and security review are implemented.
 
 To stop without removing data, run `docker compose down`. Avoid `docker compose down -v` unless you intentionally want to delete the named database volume.
 

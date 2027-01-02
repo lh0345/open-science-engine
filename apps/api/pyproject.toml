@@ -8,7 +8,7 @@ dependencies = [
   "fastapi==0.170.9",
   "httpx>=0.28,<1",
   "psycopg[binary]>=3.2,<4",
-  "sqlalchemy>=2.0.45,<2.1",
+  "sqlalchemy>=2.0.45,<2.2",
   "uvicorn[standard]>=0.34,<1",
 ]
 

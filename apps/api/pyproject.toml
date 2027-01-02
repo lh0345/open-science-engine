@@ -32,6 +32,7 @@ select = ["E", "F", "I", "UP", "B"]
 # FastAPI uses Depends(...) defaults for dependency injection.
 ignore = ["B008"]
 
+# The API package uses a src/ layout.
 [tool.ruff.lint.isort]
 known-first-party = ["open_science_api"]
 

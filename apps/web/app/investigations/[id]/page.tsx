@@ -55,10 +55,13 @@ export default async function InvestigationPage({ params, searchParams }: Props)
       cache: "no-store",
     });
   } catch {
-    notFound();
+    throw new Error("The investigation service is unavailable. Check that the API is running and try again.");
   }
 
-  if (!response.ok) notFound();
+  if (response.status === 404) notFound();
+  if (!response.ok) {
+    throw new Error("The investigation could not be loaded. The API returned an unexpected response.");
+  }
   const investigation = (await response.json()) as Investigation;
 
   return (

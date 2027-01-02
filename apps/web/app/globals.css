@@ -424,6 +424,14 @@ button, a, input, select, textarea { outline-offset: 3px; }
   border-top: 1px solid var(--line);
 }
 
+.version-title {
+  margin: 8px 0 4px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
 .version-heading {
   display: flex;
   flex-wrap: wrap;

@@ -33,6 +33,7 @@ The external source is authoritative for its own record. The platform stores a n
 An immutable, append-only snapshot of the normalized provider metadata for a SourceRecord.
 
 Store:
+
 - SourceRecord ID and provider.
 - SHA-256 hash of the normalized, permitted metadata snapshot.
 - Snapshot of bibliographic metadata, provider update relationships, and the license URL supplied by the provider.

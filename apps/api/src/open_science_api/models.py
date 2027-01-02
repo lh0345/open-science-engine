@@ -233,7 +233,7 @@ class SourcePassage(Base):
     locator_status: Mapped[str] = mapped_column(String(24), nullable=False)
     locator_type: Mapped[str | None] = mapped_column(String(24), nullable=True)
     locator: Mapped[dict[str, object] | None] = mapped_column(JSON, nullable=True)
-    locator_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    passage_fingerprint_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     stable_url: Mapped[str | None] = mapped_column(String(2000), nullable=True)
     status_note: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     content_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
@@ -269,7 +269,7 @@ class SourcePassage(Base):
     __table_args__ = (
         UniqueConstraint(
             "source_record_version_id",
-            "locator_sha256",
+            "passage_fingerprint_sha256",
             name="uq_source_passages_version_locator",
         ),
         Index(

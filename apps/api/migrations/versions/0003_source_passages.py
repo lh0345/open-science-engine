@@ -37,6 +37,11 @@ def upgrade() -> None:
         sa.Column("review_basis", sa.String(length=4000), nullable=True),
         sa.Column("verified_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("recorded_at", sa.DateTime(timezone=True), nullable=False),
+        sa.UniqueConstraint(
+            "id",
+            "source_record_version_id",
+            name="uq_source_rights_assessments_id_version",
+        ),
         sa.CheckConstraint(
             "content_type IN ('metadata', 'abstract', 'full_text', 'figure', "
             "'table', 'supplement', 'dataset', 'excerpt')",
@@ -93,12 +98,7 @@ def upgrade() -> None:
         sa.Column("content_sha256", sa.String(length=64), nullable=True),
         sa.Column("excerpt_text", sa.String(length=500), nullable=True),
         sa.Column("excerpt_sha256", sa.String(length=64), nullable=True),
-        sa.Column(
-            "rights_assessment_id",
-            sa.String(length=36),
-            sa.ForeignKey("source_rights_assessments.id", ondelete="RESTRICT"),
-            nullable=True,
-        ),
+        sa.Column("rights_assessment_id", sa.String(length=36), nullable=True),
         sa.Column("extractor_name", sa.String(length=100), nullable=False),
         sa.Column("extractor_version", sa.String(length=100), nullable=True),
         sa.Column("extractor_configuration", sa.JSON(), nullable=False),
@@ -108,6 +108,15 @@ def upgrade() -> None:
             "source_record_version_id",
             "passage_fingerprint_sha256",
             name="uq_source_passages_version_fingerprint",
+        ),
+        sa.ForeignKeyConstraint(
+            ["rights_assessment_id", "source_record_version_id"],
+            [
+                "source_rights_assessments.id",
+                "source_rights_assessments.source_record_version_id",
+            ],
+            ondelete="RESTRICT",
+            name="fk_source_passages_rights_version",
         ),
         sa.CheckConstraint(
             "locator_status IN ('located', 'unavailable', 'unverified')",

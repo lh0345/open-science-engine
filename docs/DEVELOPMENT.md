@@ -41,7 +41,7 @@ The repository quality workflow checks Markdown formatting, GitHub Actions synta
 - Secrets across reachable Git history with Gitleaks.
 - API Ruff lint, pytest, and Alembic migration against PostgreSQL 18.7.
 - Web TypeScript type-check and production build using the Node version from `.nvmrc`.
-- Docker Compose syntax validation and API/web runtime image builds.
+- Docker Compose syntax validation, API/web runtime image builds, and a full Compose smoke test that creates an investigation and reads it back through the server-rendered web page.
 - CodeQL analysis of Python and JavaScript/TypeScript, through the advanced workflow.
 
 Actions are pinned by full commit SHA. Keep release comments and pins synchronized. GitHub Actions workflow dependency lockfiles are now generally available; adopt one using GitHub's `gh actions-lock` tool rather than editing a lockfile manually.
@@ -93,7 +93,7 @@ npm --workspace @open-science/web run typecheck
 npm --workspace @open-science/web run build
 ```
 
-The API tests use an isolated SQLite database and a fake Crossref client. CI additionally runs Alembic against a real PostgreSQL 18.7 service. Tests must not depend on live scholarly-provider availability.
+The API tests use an isolated SQLite database and a fake Crossref client. CI additionally runs Alembic against a real PostgreSQL 18.7 service and smoke-tests the complete Compose stack with a deterministic test claim. No CI test depends on live scholarly-provider availability.
 
 ## Required checks
 

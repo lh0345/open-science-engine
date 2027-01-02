@@ -280,7 +280,7 @@ class SourcePassageRead(ApiSchema):
     locator_status: str
     locator_type: str | None
     locator: dict[str, Any] | None
-    locator_sha256: str
+    passage_fingerprint_sha256: str
     stable_url: str | None
     status_note: str | None
     content_sha256: str | None

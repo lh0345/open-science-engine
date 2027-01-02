@@ -69,7 +69,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Use http://localhost:3000 for the web application, http://localhost:8000/docs for the API, and http://localhost:8000/api/v1/health/ready for database readiness.
+Use [http://localhost:3000](http://localhost:3000) for the web application, [http://localhost:8000/docs](http://localhost:8000/docs) for the API, and [http://localhost:8000/api/v1/health/ready](http://localhost:8000/api/v1/health/ready) for database readiness.
 
 The local Compose configuration explicitly enables unauthenticated writes so the first feature can be exercised on a trusted local machine. The API default is deny-write. Do not deploy the Compose configuration publicly. The write endpoints remain unavailable for public use until authentication, authorization, contribution abuse controls, and security review are implemented.
 
@@ -119,6 +119,7 @@ Acceptance criteria met; tests and checks pass; documentation updated; relevant 
 ## Current application slice
 
 The first implementation branch builds:
+
 - scoped investigations that start as `not_assessed`;
 - Crossref DOI metadata resolution through a fixed provider endpoint;
 - a source link that defaults to `unclear`, without inferred support or contradiction;

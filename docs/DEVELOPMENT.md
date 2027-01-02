@@ -48,7 +48,7 @@ Actions are pinned by full commit SHA. Keep release comments and pins synchroniz
 
 ### Run locally
 
-Requirements for the first app slice: Docker Compose v2; Node.js 26.13.0; Python 3.14.11; and uv 0.14.0. Go 1.26 is needed only for the repository's actionlint and Gitleaks checks.
+Requirements for the current app slice: Docker Compose v2; Node.js 26.15.1; Python 3.14.11; and uv 0.14.0. Go 1.26 is needed only for the repository's actionlint and Gitleaks checks.
 
 ```bash
 npx --yes markdownlint-cli2@0.25.0 "**/*.md"

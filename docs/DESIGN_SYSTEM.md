@@ -1,7 +1,9 @@
 # Design system and UX standards
 
-**Status:** Initial interface system proposal  
-**Applies to:** Public website, investigation pages, research workspace, review tools
+**Status:** Target design and accessibility specification; partial implementation only  
+**Applies to:** Current public-facing pages and future investigation/review interfaces
+
+> **Current coverage (2027-01-02):** The shipped web interface is a small, light-theme investigation flow with responsive layouts, semantic landmarks, labeled form controls, visible focus and reduced-motion handling. Dark theme, evidence filters, full study/observation cards, review tools, graph exploration and the complete component set below are targets, not shipped features. WCAG 2.2 AA is the design target; conformance has not been established by an audit or user testing.
 
 ## 1. Design direction
 

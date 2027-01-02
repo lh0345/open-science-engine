@@ -48,7 +48,7 @@ Actions are pinned by full commit SHA. Keep release comments and pins synchroniz
 
 ### Run locally
 
-Requirements for the first app slice: Docker Compose v2; Node.js 26.13.0; Python 3.14.11; and uv 0.14.0. Go 1.26 is needed only for the repository's actionlint and Gitleaks checks.
+Requirements for the current app slice: Docker Compose v2; Node.js 26.15.1; Python 3.14.11; and uv 0.14.0. Go 1.26 is needed only for the repository's actionlint and Gitleaks checks.
 
 ```bash
 npx --yes markdownlint-cli2@0.25.0 "**/*.md"
@@ -123,4 +123,4 @@ The initial Stage 1 application is merged into `main` by PR #8. It provides scop
 
 The source-provenance follow-up in PR #19 adds normalized, append-only application-level metadata versions, a backfill migration, provider-reported update relationships, and controlled source refresh/read endpoints. A new version is recorded when the current normalized snapshot changes, including a return to a previously observed snapshot; repeated refreshes of unchanged current metadata do not create another version. Abstracts, full text, figures, and tables are excluded from stored snapshots. A provider-supplied license URL is metadata, not a rights determination.
 
-The application still does not grade evidence, make integrity findings, or expose public write access. Local Compose enables unauthenticated writes only on loopback for development; the API denies writes by default. Public authentication and the sourced challenge/review workflow remain Stage 2 in [issue #12](https://github.com/lh0345/open-science-engine/issues/12), linked from milestone [issue #7](https://github.com/lh0345/open-science-engine/issues/7).
+The application still does not grade evidence, make integrity findings, or expose public write access. Compose defaults `ALLOW_UNAUTHENTICATED_WRITES` to `false`, and the API also denies writes by default. The checked-in `.env.example` explicitly opts into unauthenticated writes for a trusted local development machine only; do not copy that opt-in into a public or shared environment. Public authentication and the sourced challenge/review workflow remain Stage 2 in [issue #12](https://github.com/lh0345/open-science-engine/issues/12), linked from milestone [issue #7](https://github.com/lh0345/open-science-engine/issues/7).

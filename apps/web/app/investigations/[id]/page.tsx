@@ -60,12 +60,19 @@ type EvidenceLink = {
   source: SourceRecord;
 };
 
+type AssessmentState =
+  | "not_assessed"
+  | "evidence_supports"
+  | "mixed_evidence"
+  | "insufficient_evidence"
+  | "evidence_contradicts";
+
 type Investigation = {
   id: string;
   claim_statement: string;
   claim_type: string;
   scope: Record<string, string>;
-  assessment_state: "not_assessed";
+  assessment_state: AssessmentState;
   created_at: string;
   updated_at: string;
   evidence_links: EvidenceLink[];
@@ -87,6 +94,28 @@ function authorSummary(authors: SourceRecord["authors"]): string {
 function formatTimestamp(value: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : date.toISOString();
+}
+
+function assessmentLabel(state: AssessmentState): string {
+  const labels: Record<AssessmentState, string> = {
+    not_assessed: "Not yet assessed",
+    evidence_supports: "Evidence supports",
+    mixed_evidence: "Mixed evidence",
+    insufficient_evidence: "Insufficient evidence",
+    evidence_contradicts: "Evidence contradicts",
+  };
+  return labels[state];
+}
+
+function assessmentNote(state: AssessmentState): string {
+  const notes: Record<AssessmentState, string> = {
+    not_assessed: "No evidence verdict has been made.",
+    evidence_supports: "Reviewed evidence supports this scoped claim; inspect the sources and limitations.",
+    mixed_evidence: "The reviewed evidence does not point in one direction.",
+    insufficient_evidence: "The reviewed evidence is not sufficient to assess this claim.",
+    evidence_contradicts: "Reviewed evidence contradicts this scoped claim; inspect the sources and scope.",
+  };
+  return notes[state];
 }
 
 function SourceVersionHistory({ source }: { source: SourceRecord }) {
@@ -233,9 +262,9 @@ export default async function InvestigationPage({ params, searchParams }: Props)
           {investigation.scope.population ? " · Population/context: " + investigation.scope.population : ""}
         </p>
 
-        <div className="status-row">
-          <span className="status-pill">Not yet assessed</span>
-          <span className="status-note">A new claim has no evidence verdict.</span>
+        <div className="status-row" aria-label="Investigation assessment">
+          <span className="status-pill">{assessmentLabel(investigation.assessment_state)}</span>
+          <span className="status-note">{assessmentNote(investigation.assessment_state)}</span>
         </div>
 
         {query.sourceLookup === "failed" ? (

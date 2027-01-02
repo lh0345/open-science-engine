@@ -85,18 +85,37 @@ Do not upload third-party PDFs or datasets into Git. Any future document-process
 
 ## 4. Connector engineering pattern
 
-Every connector should implement the same lifecycle:
+The following describes the intended connector lifecycle. It is not a claim that every stage has been implemented.
 
-1. **Resolve:** accept an identifier or search query and return candidate source records.
-2. **Fetch:** retrieve metadata and allowed content with provider-specific throttling.
-3. **Normalize:** map fields into the internal SourceRecord model while retaining raw source fields.
-4. **Version:** record the provider update timestamp, retrieval time, raw-response hash, and connector version.
-5. **Relate:** map identifiers, corrections, retractions, versions, and citations without inventing relationships.
-6. **Rights-check:** classify the content and allowed operations before storing or displaying it.
-7. **Refresh:** support incremental re-fetching and detect changed records.
-8. **Audit:** retain structured logs and errors without storing API keys or sensitive request data.
+### Current Crossref implementation
 
-A connector failure must not silently erase an existing record. A missing result from one provider must not be reported as proof that no publication exists.
+The current DOI connector:
+
+- accepts normalized DOI identifiers and resolves them through a fixed HTTPS Crossref endpoint;
+- uses a bounded request timeout and disables redirects;
+- checks that the returned DOI matches the requested DOI;
+- maps an allowlisted subset of bibliographic fields into a normalized snapshot;
+- records a SHA-256 hash of that normalized snapshot, the retrieval time and the provider-indexed timestamp when supplied;
+- captures provider-reported DOI update relationships as metadata, not as a verified editorial status or scientific conclusion;
+- appends a source-version event when the current normalized snapshot changes, while leaving previous application-level snapshots available;
+- excludes raw provider responses, abstracts, full text, figures and tables from storage.
+
+A provider-supplied license URL is retained as metadata only. The current implementation does not verify the license, establish redistribution rights, retain the raw Crossref response, record a connector software version, or perform automated retry/backoff and rate-limit scheduling. These remain follow-up work.
+
+### Requirements for future connectors
+
+Before a provider is enabled beyond a deterministic development integration, its connector should document and test:
+
+1. **Resolve:** accepted identifiers and query forms, normalization rules, candidate matching and ambiguity handling.
+2. **Fetch:** fixed provider endpoints, bounded timeouts, rate limits, contact/User-Agent requirements and safe redirect policy.
+3. **Normalize:** explicit allowlisted fields, schema validation and field-level provenance.
+4. **Version:** normalized snapshot hash, retrieval timestamp, provider update timestamp where available, connector name/version and a documented change policy. Raw response retention is a separate decision requiring a storage, privacy and rights justification.
+5. **Relate:** source versions, corrections, expressions of concern, retractions and citations using provider identifiers without inventing relationships.
+6. **Rights-check:** assess the exact content type and source version before persistence or excerpt display. A license URL by itself is not a rights decision.
+7. **Refresh:** idempotent refresh, bounded retry/backoff, stale-data handling and concurrency-safe version creation.
+8. **Audit:** structured provider errors and refresh outcomes without logging credentials, unnecessary personal data or copied restricted content.
+
+A connector failure must not silently erase a previously stored record. A missing result from one provider must not be reported as proof that no publication exists. Provider metadata relationships must remain distinct from claim assessment and misconduct findings.
 
 ## 5. Initial integration sequence
 

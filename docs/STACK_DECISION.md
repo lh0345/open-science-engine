@@ -9,7 +9,7 @@
 Use a modular monorepo with a separate web application and Python API:
 
 - Web: Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS 4.
-- Runtime: Node.js 26.13.0 LTS for the web application.
+- Runtime: Node.js 26.15.1 LTS for the web application.
 - API: FastAPI on Python 3.14.
 - Data store: PostgreSQL 18.
 - Migrations: Alembic.
@@ -27,7 +27,7 @@ Pin exact package and image versions in manifests and lockfiles when the applica
 
 Use Next.js App Router for the public website and investigation workspace. Server rendering is useful for public claim and source pages that need discoverability, fast first content, and consistent metadata. Client components should be reserved for interactive elements such as evidence filters, contribution forms, and graph exploration.
 
-Next.js 16 is in the Active LTS line. Its installation guide supports Node.js 20.9 and newer; Node.js 26.13.0 is in the Active LTS line and is the selected runtime. Use the exact version in `.nvmrc`; CI and Docker must use that same line. React 19 is the recommended line for Next.js 16. Tailwind CSS 4 is suitable for the custom design system, but the platform should rely on semantic components and design tokens rather than turning pages into long utility-class strings.
+Next.js 16 is in the Active LTS line. Its installation guide supports Node.js 20.9 and newer; Node.js 26.15.1 is the selected patch release in the Node.js 26 Active LTS line. Keep `.nvmrc`, CI and all Docker build stages on the same exact patch version; review security and maintenance releases on a regular schedule. React 19 is the recommended line for Next.js 16. Tailwind CSS 4 is suitable for the custom design system, but the platform should rely on semantic components and design tokens rather than turning pages into long utility-class strings.
 
 Do not put scientific domain logic in Next.js route handlers. The Python API owns domain validation, evidence rules, source provenance, and persistence.
 
@@ -41,7 +41,7 @@ Avoid an early microservice split. The first release is one API application and 
 
 ### Database
 
-Use PostgreSQL 18.7 rather than adopting the newly released PostgreSQL 19 line immediately. PostgreSQL 18.7 is the selected conservative baseline for the first implementation. Revisit PostgreSQL 19 after the application has migration, backup/restore, and compatibility tests. Start with normalized relational tables, foreign keys, constraints, indexes, and JSONB only for fields that genuinely vary by source or scientific domain.
+Keep PostgreSQL 18.7 as the current conservative baseline. PostgreSQL 19 is now a released major version, but changing the Compose image tag alone is not a safe upgrade for an existing PostgreSQL 18 data volume. Revisit PostgreSQL 19 only with a documented major-version migration procedure (for example, a tested `pg_upgrade` or backup/restore path), a verified backup and restore, and compatibility tests. Fresh-database CI passing on PostgreSQL 19 does not prove that an existing PostgreSQL 18 local volume can be reused. Start with normalized relational tables, foreign keys, constraints, indexes, and JSONB only for fields that genuinely vary by source or scientific domain.
 
 Store typed evidence relationships as relational records. This is sufficient for the first knowledge graph experience and preserves transactional integrity. Add a dedicated graph database only if real graph query workloads demonstrate that PostgreSQL is inadequate.
 
@@ -81,7 +81,7 @@ Do not make tests that depend on live scholarly providers part of every pull-req
 
 At bootstrap, verify exact stable versions and compatibility again. Use lockfiles, update dependencies on a schedule, and run tests against updates before merging.
 
-The implementation snapshot selected on 2027-01-02 is Node.js 26.13.0, Next.js 16.5.3, React 19.3.1, TypeScript 7.1.2, Tailwind CSS 4.3.5, Python 3.14.11, uv 0.14.0, FastAPI 0.170.9, Pydantic 2.14.4, SQLAlchemy 2.0.x, and PostgreSQL 18.7. The exact resolved transitive packages belong in the npm and uv lockfiles. This is a point-in-time baseline, not a perpetual promise to retain these versions.
+The implementation snapshot selected on 2027-01-02 is Node.js 26.15.1, Next.js 16.5.3, React 19.3.1, TypeScript 7.1.2, Tailwind CSS 4.3.5, Python 3.14.11, uv 0.14.0, FastAPI 0.170.9, Pydantic 2.14.4, SQLAlchemy 2.0.x, and PostgreSQL 18.7. The exact resolved transitive packages belong in the npm and uv lockfiles. This is a point-in-time baseline, not a perpetual promise to retain these versions.
 
 Prefer Active LTS or supported stable releases over canary/nightly builds for production. Review release notes and security advisories before upgrades.
 
@@ -94,7 +94,7 @@ Prefer Active LTS or supported stable releases over canary/nightly builds for pr
 | Neo4j as the primary database | Deferred; PostgreSQL typed relationships are enough for the initial domain and transactional workflows |
 | Qdrant/vector search immediately | Deferred; first benchmark lexical/metadata retrieval on the pilot corpus |
 | Redis/Celery immediately | Deferred until real asynchronous ingestion or analysis workloads require a queue |
-| PostgreSQL 19 immediately | Deferred; use the supported PostgreSQL 18 line for a more conservative initial baseline |
+| PostgreSQL 19 immediately | Deferred; retain the PostgreSQL 18 baseline until a major-version data-volume migration and restore procedure are tested |
 
 ### PostgreSQL 18 container persistence
 

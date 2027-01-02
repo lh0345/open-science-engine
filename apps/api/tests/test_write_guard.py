@@ -9,7 +9,9 @@ def test_write_endpoints_are_disabled_by_default():
         response = client.post(
             "/api/v1/investigations",
             json={
-                "claim_statement": "This claim must not be written without an explicit local setting.",
+                "claim_statement": (
+                    "This claim must not be written without an explicit local setting."
+                ),
                 "claim_type": "descriptive",
                 "scope": {},
             },

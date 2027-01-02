@@ -56,7 +56,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Open the web application at http://localhost:3000, the API documentation at http://localhost:8000/docs, and the readiness endpoint at http://localhost:8000/api/v1/health/ready.
+Open the web application at [http://localhost:3000](http://localhost:3000), the API documentation at [http://localhost:8000/docs](http://localhost:8000/docs), and the readiness endpoint at [http://localhost:8000/api/v1/health/ready](http://localhost:8000/api/v1/health/ready).
 
 The Compose configuration is for a trusted local machine only. It enables unauthenticated writes to let the first workflow be exercised; the API itself disables writes by default. Do not deploy this configuration to a public or shared environment. Authentication, authorization, abuse prevention, TLS, backups, and production secrets are not implemented yet.
 

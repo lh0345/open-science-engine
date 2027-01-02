@@ -444,3 +444,122 @@ button, a, input, select, textarea { outline-offset: 3px; }
 .version-history .helper {
   margin: 7px 0 0;
 }
+
+
+.passage-panel {
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+
+.passage-panel h4 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: -0.01em;
+}
+
+.passage-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.passage-item {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(248, 250, 248, 0.7);
+}
+
+.passage-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px 12px;
+  font-size: 12px;
+}
+
+.passage-location {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.passage-item .helper {
+  margin: 7px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.rights-summary {
+  margin-top: 12px;
+  padding: 11px;
+  border-radius: 8px;
+  background: var(--soft);
+  font-size: 11px;
+}
+
+.rights-summary > strong {
+  font-size: 11px;
+}
+
+.rights-permissions,
+.version-rights ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 14px;
+  margin: 8px 0;
+  padding-left: 17px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.version-rights {
+  margin-top: 10px;
+  font-size: 11px;
+}
+
+.version-rights > strong {
+  font-size: 11px;
+}
+
+.rights-warning {
+  margin: 11px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #e6d8b9;
+  border-radius: 8px;
+  background: #fbf8f0;
+  color: #66552f;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.passage-excerpt {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: white;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.passage-excerpt p {
+  margin: 0;
+}
+
+.passage-excerpt footer {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+@media (max-width: 600px) {
+  .rights-permissions,
+  .version-rights ul {
+    grid-template-columns: 1fr;
+  }
+}

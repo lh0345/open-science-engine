@@ -20,9 +20,9 @@ This policy covers security issues in this repository and its maintained service
 
 ## Current application boundaries
 
-The first application slice has limited capabilities and must remain local-only until the missing security controls are implemented.
+The current application is a local-development foundation, not a production service.
 
-- API write operations are disabled by default. The local Compose configuration explicitly enables unauthenticated writes for trusted development. Never set `ALLOW_UNAUTHENTICATED_WRITES=true` on a public or shared deployment.
+- API write operations are disabled by default. Compose also defaults `ALLOW_UNAUTHENTICATED_WRITES` to `false` when the variable is absent. The checked-in `.env.example` explicitly sets it to `true` for a trusted local machine only. Copy that file only for local development; never enable unauthenticated writes on a public or shared deployment.
 - The API accepts a DOI identifier or an HTTP(S) link whose host is exactly `doi.org` or `dx.doi.org`. It does not retrieve arbitrary user-supplied URLs.
 - Crossref requests use a fixed HTTPS API endpoint, a bounded timeout, and redirects disabled.
 - Crossref abstracts and full-text content are not persisted by the first slice.

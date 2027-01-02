@@ -246,14 +246,17 @@ def _append_source_version(
     version_hash = _snapshot_hash(snapshot)
     source.metadata_sha256 = version_hash
     source.retrieved_at = retrieved_at
-    existing = session.scalar(
-        select(SourceRecordVersion).where(
-            SourceRecordVersion.source_record_id == source.id,
-            SourceRecordVersion.version_sha256 == version_hash,
+    latest = session.scalar(
+        select(SourceRecordVersion)
+        .where(SourceRecordVersion.source_record_id == source.id)
+        .order_by(
+            SourceRecordVersion.retrieved_at.desc(),
+            SourceRecordVersion.id.desc(),
         )
+        .limit(1)
     )
-    if existing is not None:
-        return existing, False
+    if latest is not None and latest.version_sha256 == version_hash:
+        return latest, False
 
     indexed_at_value = snapshot.get("provider_indexed_at")
     indexed_at = (

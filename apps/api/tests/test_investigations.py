@@ -106,7 +106,9 @@ def test_refresh_appends_metadata_change_without_changing_claim_assessment(clien
     assert refreshed.status_code == 200
     source = refreshed.json()
     assert source["title"] == "A corrected bibliographic title"
-    assert len(source["versions"]) == 2
+    assert len(source["versions"]) == 3
+    assert source["versions"][0]["version_sha256"] == initial_hash
+    assert source["versions"][2]["version_sha256"] == initial_hash
     assert source["versions"][0]["metadata_snapshot"]["title"] == (
         "A corrected bibliographic title"
     )
@@ -176,7 +178,7 @@ def test_unknown_source_is_not_found(client):
     assert response.headers["content-type"].startswith("application/problem+json")
 
 
-def test_refresh_to_previous_metadata_restores_current_hash_without_duplicate_version(client):
+def test_refresh_to_previous_metadata_records_a_new_version_event(client):
     claim = create_claim(client).json()
     attached = attach_source(client, claim["id"]).json()
     source_id = attached["source"]["id"]

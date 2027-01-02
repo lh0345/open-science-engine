@@ -29,6 +29,11 @@ target-version = "py314"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+# FastAPI uses Depends(...) defaults for dependency injection.
+ignore = ["B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["open_science_api"]
 
 [build-system]
 requires = ["hatchling>=1.27,<2"]

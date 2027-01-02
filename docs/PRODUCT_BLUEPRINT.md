@@ -1,7 +1,9 @@
 # Product blueprint
 
-**Status:** Proposed product and interaction specification  
-**Scope:** First public-facing claim-investigation experience
+**Status:** Target-state product and interaction specification; not a description of shipped capabilities  
+**Scope:** Intended public-facing claim-investigation experience
+
+> **Implementation boundary (2027-01-02):** The current application is a local-development foundation. It supports scoped investigation creation, Crossref DOI metadata attachment and normalized source metadata history. It does not yet implement public search, study/observation extraction, evidence assessment, exact source passages, integrity detection, accounts, contributions or scientific review. Sections below describe the intended product and must not be read as available functionality. Track implementation in the linked GitHub issues and keep this boundary current as features ship.
 
 ## 1. Product definition
 

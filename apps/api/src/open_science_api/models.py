@@ -9,6 +9,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     String,
@@ -182,6 +183,11 @@ class SourceRightsAssessment(Base):
     )
 
     __table_args__ = (
+        UniqueConstraint(
+            "id",
+            "source_record_version_id",
+            name="uq_source_rights_assessments_id_version",
+        ),
         Index(
             "ix_source_rights_assessments_version_content",
             "source_record_version_id",
@@ -240,7 +246,7 @@ class SourcePassage(Base):
     excerpt_text: Mapped[str | None] = mapped_column(String(500), nullable=True)
     excerpt_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     rights_assessment_id: Mapped[str | None] = mapped_column(
-        ForeignKey("source_rights_assessments.id", ondelete="RESTRICT"),
+        String(36),
         nullable=True,
     )
     extractor_name: Mapped[str] = mapped_column(
@@ -270,7 +276,16 @@ class SourcePassage(Base):
         UniqueConstraint(
             "source_record_version_id",
             "passage_fingerprint_sha256",
-            name="uq_source_passages_version_locator",
+            name="uq_source_passages_version_fingerprint",
+        ),
+        ForeignKeyConstraint(
+            ["rights_assessment_id", "source_record_version_id"],
+            [
+                "source_rights_assessments.id",
+                "source_rights_assessments.source_record_version_id",
+            ],
+            ondelete="RESTRICT",
+            name="fk_source_passages_rights_version",
         ),
         Index(
             "ix_source_passages_version_recorded",

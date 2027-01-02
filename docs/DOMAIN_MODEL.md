@@ -26,11 +26,11 @@ Required concepts:
 - License/access classification and terms URL.
 - Links to related versions, corrections, retractions, and registrations.
 
-The external source is authoritative for its own record. The platform stores a normalized representation and an immutable retrieval snapshot/hash where permitted.
+The external source is authoritative for its own record. The platform stores a normalized representation and an append-only application-level retrieval snapshot/hash where permitted. Direct database administrators remain able to modify stored rows; the application exposes no version-edit operation.
 
 ### SourceRecordVersion
 
-An immutable, append-only snapshot of the normalized provider metadata for a SourceRecord.
+An append-only snapshot in the normal application workflow of the normalized provider metadata for a SourceRecord.
 
 Store:
 

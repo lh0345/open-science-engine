@@ -6,10 +6,10 @@ This file is the operational checklist for `lh0345/open-science-engine`. It dist
 
 - Public, user-owned repository.
 - Default branch: `main`.
-- Latest merged and fully verified `main` commit at this check: `bebc35576195f622042fe6c0f0fd064abc35bbe5` (PR #24).
+- Application/runtime baseline reviewed for this settings checklist: `bebc35576195f622042fe6c0f0fd064abc35bbe5` (PR #24). PR #25 subsequently refreshed this settings document; verify the latest `main` commit and its check runs before changing repository settings.
 - The repository rulesets endpoint returned no active rulesets. The classic branch-protection endpoint was not accessible to the audit integration (HTTP 403), so this audit cannot independently confirm whether a classic branch-protection rule exists. The owner must verify the effective protection in **Settings → Rules**.
 - Squash, merge-commit, and rebase merging are currently allowed; only squash merging is intended. Automatically deleting merged head branches is currently disabled.
-- Merged work includes the engineering foundation, product/domain/API specification, Stage 1 application, full-stack Compose smoke test, source metadata version history, fail-closed Compose write default, provider-neutral OIDC architecture (PR #21), identity-provider/client evaluation (PR #22), refreshed settings checklist (PR #23), and repository-wide copy/runtime/API quality work (PR #24).
+- Merged work includes the engineering foundation, product/domain/API specification, Stage 1 application, full-stack Compose smoke test, source metadata version history, fail-closed Compose write default, provider-neutral OIDC architecture (PR #21), identity-provider/client evaluation (PR #22), refreshed settings checklist (PR #23 and PR #25), and repository-wide copy/runtime/API quality work (PR #24).
 - All eight CI/CodeQL check contexts listed below completed successfully on the latest merged `main` commit.
 - Repository rulesets, branch protection, merge-method restrictions, automatic branch deletion and remaining security settings must be verified/applied by the repository owner in GitHub Settings.
 - Repository-level GitHub settings are not stored in Git and must be rechecked after changes.

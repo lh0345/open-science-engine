@@ -28,12 +28,72 @@ type SourceMetadataSnapshot = {
   };
 };
 
+type SourceRightsAssessment = {
+  id: string;
+  source_record_version_id: string;
+  content_type: string;
+  access_classification: string;
+  license_identifier: string | null;
+  license_url: string | null;
+  verification_url: string | null;
+  storage_allowed: boolean | null;
+  display_allowed: boolean | null;
+  text_mining_allowed: boolean | null;
+  redistribution_allowed: boolean | null;
+  review_status: string;
+  review_basis: string | null;
+  verified_at: string | null;
+  recorded_at: string;
+};
+
+type SourcePassageLocator = {
+  page_number?: number;
+  section?: string;
+  subsection?: string;
+  paragraph_number?: number;
+  table_id?: string;
+  figure_id?: string;
+  supplement_id?: string;
+  element_id?: string;
+  fragment?: string;
+  offset_start?: number;
+  offset_end?: number;
+  offset_unit?: "unicode_codepoint" | "utf8_byte";
+  offset_basis_sha256?: string;
+  row_label?: string;
+  column_label?: string;
+  dataset_record_id?: string;
+  timestamp?: string;
+};
+
+type SourcePassage = {
+  id: string;
+  source_record_version_id: string;
+  locator_status: "located" | "unavailable" | "unverified";
+  locator_type: string | null;
+  locator: SourcePassageLocator | null;
+  passage_fingerprint_sha256: string;
+  stable_url: string | null;
+  status_note: string | null;
+  content_sha256: string | null;
+  excerpt_text: string | null;
+  excerpt_sha256: string | null;
+  rights_assessment_id: string | null;
+  rights_assessment: SourceRightsAssessment | null;
+  extractor_name: string;
+  extractor_version: string | null;
+  extractor_configuration: Record<string, unknown>;
+  extracted_at: string | null;
+  recorded_at: string;
+};
+
 type SourceRecordVersion = {
   id: string;
   version_sha256: string;
   metadata_snapshot: SourceMetadataSnapshot;
   provider_indexed_at: string | null;
   retrieved_at: string;
+  rights_assessments: SourceRightsAssessment[];
 };
 
 type SourceRecord = {
@@ -58,6 +118,7 @@ type EvidenceLink = {
   exact_source_location: string | null;
   created_at: string;
   source: SourceRecord;
+  passages: SourcePassage[];
 };
 
 type Investigation = {
@@ -87,6 +148,167 @@ function authorSummary(authors: SourceRecord["authors"]): string {
 function formatTimestamp(value: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : date.toISOString();
+}
+
+function permissionLabel(value: boolean | null): string {
+  if (value === true) return "Permitted";
+  if (value === false) return "Not permitted";
+  return "Not assessed";
+}
+
+function SourcePassagePanel({
+  passages,
+  versions,
+}: {
+  passages: SourcePassage[];
+  versions: SourceRecordVersion[];
+}) {
+  if (!passages.length) {
+    return <p className="helper">No exact source passage locator has been recorded yet.</p>;
+  }
+
+  return (
+    <div className="passage-panel">
+      <h4>Source passage provenance</h4>
+      <ol className="passage-list">
+        {passages.map((passage) => {
+          const locator = passage.locator;
+          const version = versions.find(
+            (candidate) => candidate.id === passage.source_record_version_id,
+          );
+          const rights = passage.rights_assessment;
+          const isExcerptDisplayable =
+            passage.excerpt_text !== null &&
+            rights?.review_status === "verified" &&
+            rights.storage_allowed === true &&
+            rights.display_allowed === true &&
+            rights.redistribution_allowed === true;
+          const locationParts = locator
+            ? [
+                locator.page_number !== undefined ? "Page " + locator.page_number : null,
+                locator.section ? "Section " + locator.section : null,
+                locator.subsection ? "Subsection " + locator.subsection : null,
+                locator.paragraph_number !== undefined
+                  ? "Paragraph " + locator.paragraph_number
+                  : null,
+                locator.table_id ? "Table " + locator.table_id : null,
+                locator.figure_id ? "Figure " + locator.figure_id : null,
+                locator.supplement_id ? "Supplement " + locator.supplement_id : null,
+                locator.element_id ? "Element " + locator.element_id : null,
+                locator.fragment ? "Fragment " + locator.fragment : null,
+                locator.dataset_record_id ? "Dataset record " + locator.dataset_record_id : null,
+                locator.row_label ? "Row " + locator.row_label : null,
+                locator.column_label ? "Column " + locator.column_label : null,
+                locator.timestamp ? "Timestamp " + locator.timestamp : null,
+                locator.offset_start !== undefined && locator.offset_end !== undefined
+                  ? "Offsets " +
+                    locator.offset_start +
+                    "–" +
+                    locator.offset_end +
+                    " (" +
+                    (locator.offset_unit ?? "unit not specified") +
+                    ")"
+                  : null,
+              ].filter((part): part is string => Boolean(part))
+            : [];
+          const statusLabel =
+            passage.locator_status === "located"
+              ? "Located"
+              : passage.locator_status === "unavailable"
+                ? "Locator unavailable"
+                : "Locator unverified";
+
+          return (
+            <li key={passage.id} className="passage-item">
+              <div className="passage-heading">
+                <strong>{statusLabel}</strong>
+                <span className="helper">
+                  {passage.locator_type ? passage.locator_type.replaceAll("_", " ") : "Location"}
+                </span>
+              </div>
+              {locationParts.length ? (
+                <p className="passage-location">{locationParts.join(" · ")}</p>
+              ) : (
+                <p className="helper">No structured location is available.</p>
+              )}
+              {passage.status_note ? <p className="helper">{passage.status_note}</p> : null}
+              {passage.stable_url ? (
+                <p className="helper">
+                  <a href={passage.stable_url} target="_blank" rel="noopener noreferrer">
+                    Open exact source location
+                  </a>
+                </p>
+              ) : (
+                <p className="helper">No stable passage URL is supplied.</p>
+              )}
+              <p className="helper">
+                Source version: {version ? version.version_sha256.slice(0, 12) + "…" : "Version " + passage.source_record_version_id}
+                {" · "}Passage fingerprint: {passage.passage_fingerprint_sha256.slice(0, 12)}…
+              </p>
+              {passage.content_sha256 ? (
+                <p className="helper">Content basis SHA-256: {passage.content_sha256}</p>
+              ) : null}
+              <p className="helper">
+                Recorded parser: {passage.extractor_name}
+                {passage.extractor_version ? " · " + passage.extractor_version : ""}
+                {passage.extracted_at ? " · Extracted " + formatTimestamp(passage.extracted_at) : ""}
+              </p>
+              {rights ? (
+                <div className="rights-summary">
+                  <strong>Rights assessment: {rights.review_status.replaceAll("_", " ")}</strong>
+                  <p className="helper">
+                    Content type: {rights.content_type.replaceAll("_", " ")}
+                    {" · "}Access: {rights.access_classification.replaceAll("_", " ")}
+                    {rights.license_identifier ? " · License: " + rights.license_identifier : ""}
+                  </p>
+                  <ul className="rights-permissions">
+                    <li>Storage: {permissionLabel(rights.storage_allowed)}</li>
+                    <li>Display: {permissionLabel(rights.display_allowed)}</li>
+                    <li>Text mining: {permissionLabel(rights.text_mining_allowed)}</li>
+                    <li>Redistribution: {permissionLabel(rights.redistribution_allowed)}</li>
+                  </ul>
+                  {rights.verification_url ? (
+                    <p className="helper">
+                      Verification source:{" "}
+                      <a href={rights.verification_url} target="_blank" rel="noopener noreferrer">
+                        Inspect rights basis
+                      </a>
+                    </p>
+                  ) : null}
+                  {rights.verified_at ? (
+                    <p className="helper">Recorded as verified {formatTimestamp(rights.verified_at)}</p>
+                  ) : null}
+                  {rights.review_basis ? <p className="helper">{rights.review_basis}</p> : null}
+                  <p className="helper">
+                    This is a recorded source-specific rights assessment, not legal advice or a
+                    general license for other content versions.
+                  </p>
+                </div>
+              ) : (
+                <p className="rights-warning">
+                  No rights assessment is recorded. A license URL supplied by a metadata provider
+                  does not by itself establish permission to store or display source content.
+                </p>
+              )}
+              {isExcerptDisplayable ? (
+                <blockquote className="passage-excerpt">
+                  <p>{passage.excerpt_text}</p>
+                  <footer>Stored under the version-specific rights assessment shown above.</footer>
+                </blockquote>
+              ) : passage.excerpt_text ? (
+                <p className="rights-warning">
+                  Excerpt withheld because the returned rights record does not authorize storage,
+                  display and redistribution.
+                </p>
+              ) : (
+                <p className="helper">No excerpt text is stored for this passage.</p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
 }
 
 function SourceVersionHistory({ source }: { source: SourceRecord }) {
@@ -124,6 +346,25 @@ function SourceVersionHistory({ source }: { source: SourceRecord }) {
                     </a>
                   </p>
                 ) : null}
+                {version.rights_assessments?.length ? (
+                  <div className="version-rights">
+                    <strong>Recorded rights assessments</strong>
+                    <ul>
+                      {version.rights_assessments.map((rights) => (
+                        <li key={rights.id}>
+                          {rights.content_type.replaceAll("_", " ")} ·{" "}
+                          {rights.access_classification.replaceAll("_", " ")} ·{" "}
+                          {rights.review_status.replaceAll("_", " ")}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <p className="rights-warning">
+                    No source-specific rights assessment is recorded for this version. A provider
+                    license URL is metadata only and does not establish permission.
+                  </p>
+                )}
                 {snapshot.license_url ? (
                   <p className="helper">
                     License URL supplied by provider (not a rights decision):{" "}
@@ -264,8 +505,12 @@ export default async function InvestigationPage({ params, searchParams }: Props)
                     has not been assessed; no support or contradiction is inferred.
                   </p>
                   <p className="helper">
-                    Exact passage location: {link.exact_source_location ?? "Not recorded yet"}.
+                    Legacy location field: {link.exact_source_location ?? "Not recorded"}.
                   </p>
+                  <SourcePassagePanel
+                    passages={link.passages ?? []}
+                    versions={link.source.versions ?? []}
+                  />
                   <p className="helper">
                     {link.source.source_url ? (
                       <a href={link.source.source_url} target="_blank" rel="noopener noreferrer">

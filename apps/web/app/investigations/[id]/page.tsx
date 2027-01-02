@@ -12,6 +12,12 @@ type SourceMetadataSnapshot = {
   provider: string;
   doi: string;
   title: string;
+  authors: { given?: string; family?: string }[];
+  published_year: number | null;
+  publisher: string | null;
+  container_title: string | null;
+  source_url: string | null;
+  license_url: string | null;
   provider_indexed_at: string | null;
   update_relations: SourceUpdateRelation[];
   content_policy: {
@@ -102,6 +108,30 @@ function SourceVersionHistory({ source }: { source: SourceRecord }) {
                   <strong>{index === 0 ? "Latest recorded metadata" : "Earlier metadata snapshot"}</strong>
                   <span className="helper">SHA-256 · {version.version_sha256.slice(0, 12)}…</span>
                 </div>
+                <p className="version-title">{snapshot.title}</p>
+                <p className="helper">{authorSummary(snapshot.authors ?? [])}</p>
+                <p className="helper">
+                  {snapshot.published_year ?? "Publication year not supplied"}
+                  {snapshot.container_title ? " · " + snapshot.container_title : ""}
+                </p>
+                {snapshot.publisher ? (
+                  <p className="helper">Publisher: {snapshot.publisher}</p>
+                ) : null}
+                {snapshot.source_url ? (
+                  <p className="helper">
+                    <a href={snapshot.source_url} target="_blank" rel="noopener noreferrer">
+                      Provider record
+                    </a>
+                  </p>
+                ) : null}
+                {snapshot.license_url ? (
+                  <p className="helper">
+                    License URL supplied by provider (not a rights decision):{" "}
+                    <a href={snapshot.license_url} target="_blank" rel="noopener noreferrer">
+                      View license metadata
+                    </a>
+                  </p>
+                ) : null}
                 <p className="helper">
                   Retrieved{" "}
                   <time dateTime={version.retrieved_at}>

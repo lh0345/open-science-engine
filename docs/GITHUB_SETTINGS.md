@@ -6,10 +6,10 @@ This file is the operational checklist for `lh0345/open-science-engine`. It dist
 
 - Public, user-owned repository.
 - Default branch: `main`.
-- Latest merged `main` commit at this check: `2250ab23a380e5ec40bb4094accdec15a7b0ae05` (PR #21).
+- Latest merged and fully verified `main` commit at this check: `ea367f5daee8b3cd8df87c89602ab2ddbd78a111` (PR #22).
 - `main` is not protected; the GitHub API reports protection disabled and no active repository rulesets.
 - Squash, merge-commit, and rebase merging are currently allowed; only squash merging is intended.
-- Merged work includes the engineering foundation, product/domain/API specification, Stage 1 application, full-stack Compose smoke test, source metadata version history, fail-closed Compose write default, and provider-neutral OIDC architecture.
+- Merged work includes the engineering foundation, product/domain/API specification, Stage 1 application, full-stack Compose smoke test, source metadata version history, fail-closed Compose write default, provider-neutral OIDC architecture (PR #21), and identity-provider/client evaluation (PR #22).
 - All eight required CI/CodeQL check contexts listed below completed successfully on the latest merged `main` commit.
 - Repository rulesets, merge-method restrictions and remaining security settings still require owner action in GitHub Settings.
 - Repository-level GitHub settings are not stored in Git and must be verified in GitHub after applying them.

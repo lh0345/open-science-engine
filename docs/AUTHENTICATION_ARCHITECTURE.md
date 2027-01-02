@@ -17,6 +17,7 @@ This decision does not enable public writes. Unauthenticated writes remain disab
 The application has a Next.js 16 web front end, a FastAPI API, and PostgreSQL. Public investigation reads should remain available without an account. Creating or changing contributions must require authentication and server-side authorization.
 
 The system must not trust:
+
 - role, identity, reviewer status, author identity, or review decisions supplied by the browser;
 - a user identifier or role copied into an unsigned HTTP header;
 - a UI-only route guard or Next.js Proxy check as the only authorization boundary;
@@ -51,6 +52,7 @@ The OAuth security baseline is RFC 9700: authorization code flow, transaction-bo
 ### Access-token validation in FastAPI
 
 For JWT access tokens, validate:
+
 - the signature using keys fetched from the trusted issuer's JWKS endpoint;
 - an explicit algorithm allow-list configured by the application, never an algorithm selected solely from the token header;
 - exact expected issuer;
@@ -71,6 +73,7 @@ Use an established library for OIDC protocol handling and browser session mechan
 The browser cookie should contain only a high-entropy opaque session identifier. Store a one-way hash of that identifier in the server-side session record, not the raw cookie value. The server-side record should support expiry, revocation, rotation, account association, and audit timestamps. Rotate the session identifier after successful login and privilege changes. Enforce both idle and absolute expiry.
 
 In production, set the session cookie with:
+
 - HttpOnly;
 - Secure;
 - SameSite=Lax (or stricter only after verifying the OIDC callback flow);
@@ -91,6 +94,7 @@ Next.js Proxy may perform optimistic redirects for user experience, but every Ro
 Use the pair (issuer, subject) as the external identity key. Enforce uniqueness for that pair. Email, display name, and avatar are profile attributes that may change; they are not identity keys. Minimize profile data collected and displayed.
 
 Keep application roles in platform-controlled records:
+
 - **Contributor:** may submit sourced proposals and respond to review requests.
 - **Reviewer:** may review eligible proposals within explicitly granted scope, subject to conflict-of-interest and recusal checks.
 - **Maintainer:** may manage platform operations and role grants under an attributable audit process.
@@ -104,6 +108,7 @@ Public GET endpoints remain public unless a resource is explicitly designated pr
 ## Provider and library selection criteria
 
 The identity provider is deliberately not selected in this ADR. Before implementation, compare providers against:
+
 - standards-compliant OIDC discovery and Authorization Code + PKCE;
 - API audience/resource support, or suitable authenticated introspection for opaque tokens;
 - signing-key rotation, token expiry controls, and refresh-token rotation/revocation;
@@ -133,6 +138,7 @@ Keep each step in a small pull request. Do not enable public write access as an 
 ## Required security tests
 
 At minimum, test:
+
 - missing, malformed, expired, not-yet-valid, wrong-issuer, wrong-audience, wrong-subject, wrong-token-type, bad-signature, disallowed-algorithm, and unknown-key-ID tokens;
 - signing-key rotation and JWKS outage/timeout behavior;
 - OIDC state, nonce, PKCE verifier, redirect URI, and callback replay failures;

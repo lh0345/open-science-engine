@@ -18,7 +18,6 @@ Use GitHub private vulnerability reporting if enabled. Otherwise contact the rep
 
 This policy covers security issues in this repository and its maintained services. It is not a channel for scientific misconduct reports; those require a separate evidence-based review process.
 
-
 ## Current application boundaries
 
 The first application slice has limited capabilities and must remain local-only until the missing security controls are implemented.

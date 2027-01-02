@@ -6,10 +6,12 @@ This file is the operational checklist for `lh0345/open-science-engine`. It dist
 
 - Public, user-owned repository.
 - Default branch: `main`.
-- `main` is not protected; no repository rulesets were present when checked after Stage 1 merged.
-- Squash, merge-commit, and rebase merging are currently allowed.
-- The engineering foundation, product specification, Dependabot action-pin update, and Stage 1 application have been merged.
-- Repository rulesets and security settings still require owner action in GitHub Settings.
+- Latest merged `main` commit at this check: `2250ab23a380e5ec40bb4094accdec15a7b0ae05` (PR #21).
+- `main` is not protected; the GitHub API reports protection disabled and no active repository rulesets.
+- Squash, merge-commit, and rebase merging are currently allowed; only squash merging is intended.
+- Merged work includes the engineering foundation, product/domain/API specification, Stage 1 application, full-stack Compose smoke test, source metadata version history, fail-closed Compose write default, and provider-neutral OIDC architecture.
+- All eight required CI/CodeQL check contexts listed below completed successfully on the latest merged `main` commit.
+- Repository rulesets, merge-method restrictions and remaining security settings still require owner action in GitHub Settings.
 - Repository-level GitHub settings are not stored in Git and must be verified in GitHub after applying them.
 
 ## 1. Protect `main`
@@ -25,18 +27,18 @@ In **Settings → Rules → Rulesets**, create a branch ruleset:
 - Require a pull request before merging: enabled.
 - Require conversation resolution: enabled.
 - Require linear history: enabled.
-- Require status checks: add the exact check names after the first successful workflow run:
+- Require status checks. The following exact contexts have completed successfully on the latest merged `main` commit:
 
   - `markdownlint`
   - `workflow-security`
   - `secret-scan`
   - `api`
   - `web`
+  - `container-build`
   - `Analyze python`
   - `Analyze javascript-typescript`
-  - `container-build`
 
-Add only checks that have completed successfully on the default branch. The workflow names above may be adjusted if GitHub reports a different exact status context. Require branches to be up to date before merging once the check names are stable.
+Add only checks that have completed successfully on the default branch. Require branches to be up to date before merging after verifying that the ruleset reports these exact contexts.
 
 ### Review policy for a solo maintainer
 
@@ -83,8 +85,8 @@ Do not also enable CodeQL default setup: advanced and default setup should not b
 
 After merging the workflow that first introduces these checks:
 
-1. Confirm the latest successful `main` run reports `markdownlint`, `workflow-security`, `secret-scan`, `api`, `web`, and `container-build` as successful.
-2. Confirm CodeQL reports successful Python and JavaScript/TypeScript analyses.
+1. Confirm the latest successful `main` commit has green `markdownlint`, `workflow-security`, `secret-scan`, `api`, `web`, and `container-build` checks.
+2. Confirm CodeQL reports successful `Analyze python` and `Analyze javascript-typescript` checks.
 3. Create an active ruleset targeting `main` and add those exact successful check names.
 4. Open a test PR and verify direct pushes and force pushes to `main` are rejected.
 5. Verify a failing required check blocks merging.

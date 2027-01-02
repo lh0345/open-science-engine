@@ -223,7 +223,6 @@ def create_source_rights_assessment(
 def test_source_passage_is_version_bound_and_attached_to_evidence_link(client):
     claim = create_claim(client).json()
     attached = attach_source(client, claim["id"]).json()
-    source_id = attached["source"]["id"]
     version_id = attached["source"]["versions"][0]["id"]
     link_id = attached["id"]
     payload = {

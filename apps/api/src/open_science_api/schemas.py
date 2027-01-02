@@ -131,7 +131,12 @@ class SourcePassageLocator(ApiSchema):
         has_location = any(getattr(self, field) is not None for field in location_fields)
         has_any_offset = any(
             value is not None
-            for value in (self.offset_start, self.offset_end, self.offset_unit, self.offset_basis_sha256)
+            for value in (
+                self.offset_start,
+                self.offset_end,
+                self.offset_unit,
+                self.offset_basis_sha256,
+            )
         )
         if has_any_offset:
             if (
@@ -155,7 +160,9 @@ class SourceRightsAssessmentCreate(ApiSchema):
     content_type: Literal[
         "metadata", "abstract", "full_text", "figure", "table", "supplement", "dataset", "excerpt"
     ]
-    access_classification: Literal["unknown", "public_metadata", "open_access", "restricted"] = "unknown"
+    access_classification: Literal[
+        "unknown", "public_metadata", "open_access", "restricted"
+    ] = "unknown"
     license_identifier: str | None = Field(default=None, max_length=200)
     license_url: str | None = Field(default=None, max_length=2000)
     verification_url: str | None = Field(default=None, max_length=2000)
@@ -180,7 +187,10 @@ class SourceRightsAssessmentCreate(ApiSchema):
             self.text_mining_allowed,
             self.redistribution_allowed,
         )
-        if any(value is True for value in positive_permissions) and self.review_status != "verified":
+        if (
+            any(value is True for value in positive_permissions)
+            and self.review_status != "verified"
+        ):
             raise ValueError("Positive permissions require a verified, sourced rights assessment.")
         if self.review_status == "verified":
             if self.verified_at is not None and self.verified_at.tzinfo is None:
@@ -256,7 +266,9 @@ class SourcePassageCreate(ApiSchema):
     def validate_passage(self):
         if self.locator_status == "located":
             if self.locator_type is None or self.locator is None:
-                raise ValueError("A located passage requires a locator type and structured locator.")
+                raise ValueError(
+                    "A located passage requires a locator type and structured locator."
+                )
             required_fields = {
                 "page": ("page_number",),
                 "section": ("section",),
@@ -282,7 +294,9 @@ class SourcePassageCreate(ApiSchema):
             if not self.status_note:
                 raise ValueError("Unverified passage locations require an explanation.")
             if self.locator is None and self.stable_url is None:
-                raise ValueError("An unverified locator requires a candidate location or source URL.")
+                raise ValueError(
+                    "An unverified locator requires a candidate location or source URL."
+                )
         if self.locator_status == "unavailable" and self.locator_type is not None:
             raise ValueError("Unavailable passage locations cannot declare a locator type.")
         if self.excerpt_text is not None:

@@ -263,9 +263,12 @@ class SourcePassage(Base):
         DateTime(timezone=True), nullable=False, default=utc_now
     )
 
-    source_version: Mapped[SourceRecordVersion] = relationship()
+    source_version: Mapped[SourceRecordVersion] = relationship(
+        overlaps="passages,rights_assessment"
+    )
     rights_assessment: Mapped[SourceRightsAssessment | None] = relationship(
-        back_populates="passages"
+        back_populates="passages",
+        overlaps="source_version",
     )
     evidence_link_links: Mapped[list[EvidenceLinkPassage]] = relationship(
         back_populates="passage",

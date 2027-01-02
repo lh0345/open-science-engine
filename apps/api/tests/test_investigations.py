@@ -434,3 +434,78 @@ def test_passage_cannot_reference_another_source_record_version(client):
     )
 
     assert response.status_code == 422
+
+
+def test_rights_assessment_must_match_the_passage_source_version(client):
+    claim = create_claim(client).json()
+    first = attach_source(client, claim["id"]).json()
+    fake_crossref = client.app.state.crossref_client
+    fake_crossref.message["DOI"] = "10.5555/rights-other.2024.1"
+    second_response = client.post(
+        f"/api/v1/investigations/{claim['id']}/sources",
+        json={"doi": "10.5555/rights-other.2024.1"},
+    )
+    assert second_response.status_code == 201
+    second = second_response.json()
+    other_rights = create_source_rights_assessment(
+        client,
+        second["source"]["id"],
+        second["source"]["versions"][0]["id"],
+    )
+    assert other_rights.status_code == 201
+
+    response = client.post(
+        f"/api/v1/evidence-links/{first['id']}/passages",
+        json={
+            "source_record_version_id": first["source"]["versions"][0]["id"],
+            "locator_status": "located",
+            "locator_type": "section",
+            "locator": {"section": "Methods"},
+            "rights_assessment_id": other_rights.json()["id"],
+        },
+    )
+
+    assert response.status_code == 422
+    assert "selected source version" in response.json()["detail"]
+
+
+def test_excerpt_cannot_be_saved_for_an_unverified_locator(client):
+    claim = create_claim(client).json()
+    attached = attach_source(client, claim["id"]).json()
+    version_id = attached["source"]["versions"][0]["id"]
+
+    response = client.post(
+        f"/api/v1/evidence-links/{attached['id']}/passages",
+        json={
+            "source_record_version_id": version_id,
+            "locator_status": "unverified",
+            "locator_type": "paragraph",
+            "locator": {"paragraph_number": 2},
+            "stable_url": "https://doi.org/10.5555/example.2024.1",
+            "status_note": "The exact source version has not yet been inspected.",
+            "excerpt_text": "Synthetic excerpt text.",
+            "rights_assessment_id": "00000000-0000-0000-0000-000000000001",
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.headers["content-type"].startswith("application/problem+json")
+
+
+def test_locator_type_requires_its_matching_structured_field(client):
+    claim = create_claim(client).json()
+    attached = attach_source(client, claim["id"]).json()
+    version_id = attached["source"]["versions"][0]["id"]
+
+    response = client.post(
+        f"/api/v1/evidence-links/{attached['id']}/passages",
+        json={
+            "source_record_version_id": version_id,
+            "locator_status": "located",
+            "locator_type": "table",
+            "locator": {"section": "Results", "paragraph_number": 2},
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.headers["content-type"].startswith("application/problem+json")

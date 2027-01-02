@@ -173,3 +173,39 @@ jobs:
         run: docker compose config --quiet
       - name: Build API and web runtime images
         run: docker compose build api web
+      - name: Start the complete local stack
+        run: docker compose up --wait --detach
+      - name: Smoke-test the web to API to PostgreSQL flow
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 10 --retry-delay 2 --retry-connrefused \
+            http://127.0.0.1:8000/api/v1/health/ready
+
+          home_page="$(curl --fail --silent --show-error http://127.0.0.1:3000/)"
+          grep --fixed-strings "Follow a claim back to its evidence." <<< "$home_page"
+
+          payload="$(jq -n \
+            --arg claim "A test proposition used to verify the local investigation flow." \
+            --arg population "CI smoke-test fixture" \
+            '{claim_statement: $claim, claim_type: "descriptive", scope: {population: $population}}')"
+
+          created="$(curl --fail-with-body --silent --show-error \
+            --header "Content-Type: application/json" \
+            --data "$payload" \
+            http://127.0.0.1:8000/api/v1/investigations)"
+
+          investigation_id="$(jq --exit-status --raw-output '.id | strings' <<< "$created")"
+          test -n "$investigation_id"
+
+          detail="$(curl --fail --silent --show-error \
+            "http://127.0.0.1:8000/api/v1/investigations/$investigation_id")"
+          jq --exit-status '.assessment_state == "not_assessed" and (.evidence_links | length == 0)' \
+            <<< "$detail" >/dev/null
+
+          investigation_page="$(curl --fail --silent --show-error \
+            "http://127.0.0.1:3000/investigations/$investigation_id")"
+          grep --fixed-strings "Not yet assessed" <<< "$investigation_page"
+      - name: Stop the complete local stack
+        if: always()
+        run: docker compose down --volumes --remove-orphans

@@ -659,11 +659,11 @@ def create_source_passage(
                 ),
             )
 
-    locator_sha256 = _passage_fingerprint(payload)
+    passage_fingerprint_sha256 = _passage_fingerprint(payload)
     passage = session.scalar(
         select(SourcePassage).where(
             SourcePassage.source_record_version_id == payload.source_record_version_id,
-            SourcePassage.locator_sha256 == locator_sha256,
+            SourcePassage.passage_fingerprint_sha256 == passage_fingerprint_sha256,
         )
     )
     if passage is None:
@@ -681,7 +681,7 @@ def create_source_passage(
                 if payload.locator is not None
                 else None
             ),
-            locator_sha256=locator_sha256,
+            passage_fingerprint_sha256=passage_fingerprint_sha256,
             stable_url=payload.stable_url,
             status_note=payload.status_note,
             content_sha256=payload.content_sha256,
@@ -718,7 +718,7 @@ def create_source_passage(
             select(SourcePassage).where(
                 SourcePassage.source_record_version_id
                 == payload.source_record_version_id,
-                SourcePassage.locator_sha256 == locator_sha256,
+                SourcePassage.passage_fingerprint_sha256 == passage_fingerprint_sha256,
             )
         )
         if passage is None:

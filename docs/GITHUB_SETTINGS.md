@@ -14,7 +14,6 @@ This file is the operational checklist for `lh0345/open-science-engine`. It dist
 - Repository rulesets, branch protection, merge-method restrictions, automatic branch deletion and remaining security settings must be verified/applied by the repository owner in GitHub Settings.
 - Repository-level GitHub settings are not stored in Git and must be rechecked after changes.
 
-
 ## 1. Protect `main`
 
 In **Settings → Rules → Rulesets**, create a branch ruleset:

@@ -174,3 +174,25 @@ def test_unknown_source_is_not_found(client):
 
     assert response.status_code == 404
     assert response.headers["content-type"].startswith("application/problem+json")
+
+
+def test_refresh_to_previous_metadata_restores_current_hash_without_duplicate_version(client):
+    claim = create_claim(client).json()
+    attached = attach_source(client, claim["id"]).json()
+    source_id = attached["source"]["id"]
+    initial_hash = attached["source"]["metadata_sha256"]
+    client.app.state.crossref_client.message["title"] = ["A temporary title"]
+    changed = client.post(f"/api/v1/sources/{source_id}/refresh")
+    assert changed.status_code == 200
+    assert len(changed.json()["versions"]) == 2
+
+    client.app.state.crossref_client.message["title"] = [
+        "A carefully scoped example research record"
+    ]
+    restored = client.post(f"/api/v1/sources/{source_id}/refresh")
+
+    assert restored.status_code == 200
+    source = restored.json()
+    assert source["title"] == "A carefully scoped example research record"
+    assert source["metadata_sha256"] == initial_hash
+    assert len(source["versions"]) == 2

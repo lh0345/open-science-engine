@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -87,8 +89,49 @@ class SourceRecord(Base):
         back_populates="source",
         cascade="all, delete-orphan",
     )
+    versions: Mapped[list[SourceRecordVersion]] = relationship(
+        back_populates="source",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+        order_by=lambda: (
+            SourceRecordVersion.retrieved_at.desc(),
+            SourceRecordVersion.id.desc(),
+        ),
+    )
 
     __table_args__ = (Index("ix_source_records_published_year", "published_year"),)
+
+
+class SourceRecordVersion(Base):
+    __tablename__ = "source_record_versions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    source_record_id: Mapped[str] = mapped_column(
+        ForeignKey("source_records.id", ondelete="CASCADE"), nullable=False
+    )
+    version_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    metadata_snapshot: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False)
+    provider_indexed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    retrieved_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now
+    )
+
+    source: Mapped[SourceRecord] = relationship(back_populates="versions")
+
+    __table_args__ = (
+        UniqueConstraint(
+            "source_record_id",
+            "version_sha256",
+            name="uq_source_record_versions_source_hash",
+        ),
+        Index(
+            "ix_source_record_versions_source_retrieved",
+            "source_record_id",
+            "retrieved_at",
+        ),
+    )
 
 
 class EvidenceLink(Base):

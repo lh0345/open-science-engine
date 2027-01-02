@@ -244,6 +244,7 @@ function SourcePassagePanel({
               <p className="helper">
                 Source version: {version ? version.version_sha256.slice(0, 12) + "…" : "Version " + passage.source_record_version_id}
                 {" · "}Passage fingerprint: {passage.passage_fingerprint_sha256.slice(0, 12)}…
+                {" · "}Version retrieved: {version ? formatTimestamp(version.retrieved_at) : "timestamp unavailable"}
               </p>
               {passage.content_sha256 ? (
                 <p className="helper">Content basis SHA-256: {passage.content_sha256}</p>

@@ -15,7 +15,9 @@ def test_source_version_migration_backfills_sanitized_snapshot(
     database_url = f"sqlite:///{database_path}"
     monkeypatch.setenv("DATABASE_URL", database_url)
 
-    config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    api_root = Path(__file__).resolve().parents[1]
+    config = Config(str(api_root / "alembic.ini"))
+    config.set_main_option("script_location", str(api_root / "migrations"))
     command.upgrade(config, "0001_initial")
 
     engine = create_engine(database_url)

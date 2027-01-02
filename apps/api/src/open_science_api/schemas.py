@@ -1,4 +1,5 @@
 from datetime import datetime
+import json
 from typing import Any, Literal
 from urllib.parse import urlparse
 
@@ -182,6 +183,8 @@ class SourceRightsAssessmentCreate(ApiSchema):
         if any(value is True for value in positive_permissions) and self.review_status != "verified":
             raise ValueError("Positive permissions require a verified, sourced rights assessment.")
         if self.review_status == "verified":
+            if self.verified_at is not None and self.verified_at.tzinfo is None:
+                raise ValueError("Rights verification timestamps must include a timezone.")
             if self.verified_at is None or not self.verification_url or not self.review_basis:
                 raise ValueError(
                     "Verified rights assessments require verification URL, basis, and timestamp."
@@ -254,6 +257,22 @@ class SourcePassageCreate(ApiSchema):
         if self.locator_status == "located":
             if self.locator_type is None or self.locator is None:
                 raise ValueError("A located passage requires a locator type and structured locator.")
+            required_fields = {
+                "page": ("page_number",),
+                "section": ("section",),
+                "paragraph": ("paragraph_number", "element_id"),
+                "table": ("table_id",),
+                "figure": ("figure_id",),
+                "supplement": ("supplement_id",),
+                "dataset": ("dataset_record_id",),
+                "element": ("element_id", "fragment"),
+            }.get(self.locator_type, ())
+            if required_fields and not any(
+                getattr(self.locator, field) is not None for field in required_fields
+            ):
+                raise ValueError(
+                    f"The {self.locator_type} locator is missing its required location field."
+                )
         elif self.locator_status == "unavailable":
             if not self.status_note:
                 raise ValueError("Unavailable passage locations require an explicit reason.")
@@ -264,6 +283,8 @@ class SourcePassageCreate(ApiSchema):
                 raise ValueError("Unverified passage locations require an explanation.")
             if self.locator is None and self.stable_url is None:
                 raise ValueError("An unverified locator requires a candidate location or source URL.")
+        if self.locator_status == "unavailable" and self.locator_type is not None:
+            raise ValueError("Unavailable passage locations cannot declare a locator type.")
         if self.excerpt_text is not None:
             if self.locator_status != "located" or self.locator is None:
                 raise ValueError(
@@ -271,6 +292,16 @@ class SourcePassageCreate(ApiSchema):
                 )
             if self.rights_assessment_id is None:
                 raise ValueError("Excerpt text requires an explicit rights assessment.")
+        configuration_json = json.dumps(
+            self.extractor_configuration,
+            sort_keys=True,
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        if len(configuration_json) > 5000:
+            raise ValueError("Extractor configuration must not exceed 5,000 characters.")
+        if self.extracted_at is not None and self.extracted_at.tzinfo is None:
+            raise ValueError("Extraction timestamps must include a timezone.")
         return self
 
 

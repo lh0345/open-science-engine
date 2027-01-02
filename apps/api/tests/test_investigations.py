@@ -1,5 +1,6 @@
 from open_science_api.database import get_session
 
+
 def create_claim(client):
     return client.post(
         "/api/v1/investigations",

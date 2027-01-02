@@ -1,0 +1,94 @@
+import hashlib
+import json
+from pathlib import Path
+
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import create_engine, text
+
+
+def test_source_version_migration_backfills_sanitized_snapshot(
+    tmp_path,
+    monkeypatch,
+):
+    database_path = tmp_path / "source-version-migration.sqlite"
+    database_url = f"sqlite:///{database_path}"
+    monkeypatch.setenv("DATABASE_URL", database_url)
+
+    api_root = Path(__file__).resolve().parents[1]
+    config = Config(str(api_root / "alembic.ini"))
+    config.set_main_option("script_location", str(api_root / "migrations"))
+    command.upgrade(config, "0001_initial")
+
+    engine = create_engine(database_url)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                """
+                INSERT INTO source_records (
+                    id, provider, doi, title, authors, published_year,
+                    publisher, container_title, source_url, license_url,
+                    metadata_sha256, retrieved_at
+                ) VALUES (
+                    :id, :provider, :doi, :title, :authors, :published_year,
+                    :publisher, :container_title, :source_url, :license_url,
+                    :metadata_sha256, :retrieved_at
+                )
+                """
+            ),
+            {
+                "id": "source-legacy-1",
+                "provider": "crossref",
+                "doi": "10.5555/legacy.1",
+                "title": "Legacy metadata record",
+                "authors": json.dumps([{"given": "Ada", "family": "Lovelace"}]),
+                "published_year": 2020,
+                "publisher": "Example Publisher",
+                "container_title": "Example Journal",
+                "source_url": "https://doi.org/10.5555/legacy.1",
+                "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                "metadata_sha256": "legacy-raw-response-hash",
+                "retrieved_at": "2027-01-01 12:00:00",
+            },
+        )
+
+    command.upgrade(config, "head")
+
+    with engine.connect() as connection:
+        source = connection.execute(
+            text(
+                "SELECT metadata_sha256 FROM source_records WHERE id = :source_id"
+            ),
+            {"source_id": "source-legacy-1"},
+        ).one()
+        version = connection.execute(
+            text(
+                """
+                SELECT version_sha256, metadata_snapshot
+                FROM source_record_versions
+                WHERE source_record_id = :source_id
+                """
+            ),
+            {"source_id": "source-legacy-1"},
+        ).one()
+
+    snapshot = (
+        version.metadata_snapshot
+        if isinstance(version.metadata_snapshot, dict)
+        else json.loads(version.metadata_snapshot)
+    )
+    canonical = json.dumps(
+        snapshot,
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    expected_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+    assert source.metadata_sha256 == expected_hash
+    assert version.version_sha256 == expected_hash
+    assert snapshot["doi"] == "10.5555/legacy.1"
+    assert snapshot["content_policy"]["abstract"] == "not_stored"
+    assert "abstract" not in snapshot
+    assert snapshot["update_relations"] == []
+    engine.dispose()

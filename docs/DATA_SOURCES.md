@@ -35,7 +35,7 @@
 
 Crossref's REST API exposes scholarly metadata deposited by members and trusted sources, including update relations and Retraction Watch information. The Retraction Watch dataset is available through Crossref's API and as a CSV dataset that is updated on working days.
 
-The affected article can carry an updated-by relation and a retraction notice can identify the affected work through an update-to relation. Preserve the source of the update (publisher or Retraction Watch), notice DOI, timestamps, and raw metadata.
+The affected article can carry an updated-by relation and a retraction notice can identify the affected work through an update-to relation. The first implementation preserves normalized Crossref update-to and DOI relation metadata inside append-only application-level source versions, along with retrieval and provider-indexed timestamps. It does not interpret those relations as an evidence verdict or misconduct finding. Preserve the notice DOI and source relationship so a later review can inspect the primary notice.
 
 Most Crossref bibliographic facts and Crossref-generated data are reusable; its documentation notes that abstracts remain copyrighted by the publisher or author. Do not apply a blanket CC0 label to every field in a Crossref response.
 

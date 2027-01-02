@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -41,6 +41,14 @@ class SourceResolveRequest(ApiSchema):
     doi: str = Field(min_length=5, max_length=255)
 
 
+class SourceRecordVersionRead(ApiSchema):
+    id: str
+    version_sha256: str
+    metadata_snapshot: dict[str, Any]
+    provider_indexed_at: datetime | None
+    retrieved_at: datetime
+
+
 class SourceRecordRead(ApiSchema):
     id: str
     provider: str
@@ -52,7 +60,9 @@ class SourceRecordRead(ApiSchema):
     container_title: str | None
     source_url: str | None
     license_url: str | None
+    metadata_sha256: str
     retrieved_at: datetime
+    versions: list[SourceRecordVersionRead] = Field(default_factory=list)
 
 
 class EvidenceLinkRead(ApiSchema):

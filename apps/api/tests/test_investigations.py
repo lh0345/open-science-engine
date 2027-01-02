@@ -11,6 +11,13 @@ def create_claim(client):
     )
 
 
+def attach_source(client, claim_id):
+    return client.post(
+        f"/api/v1/investigations/{claim_id}/sources",
+        json={"doi": "https://doi.org/10.5555/example.2024.1"},
+    )
+
+
 def test_new_investigation_is_not_assessed(client):
     response = create_claim(client)
 
@@ -32,34 +39,116 @@ def test_invalid_claim_is_returned_as_problem_details(client):
     assert response.json()["title"] == "Request validation failed"
 
 
-def test_source_is_attached_without_asserting_support(client):
+def test_source_is_attached_with_initial_sanitized_version_and_unclear_link(client):
     claim = create_claim(client).json()
-    response = client.post(
-        f"/api/v1/investigations/{claim['id']}/sources",
-        json={"doi": "https://doi.org/10.5555/example.2024.1"},
-    )
+    response = attach_source(client, claim["id"])
 
     assert response.status_code == 201
     link = response.json()
+    source = link["source"]
     assert link["relationship_type"] == "unclear"
     assert link["rationale"] is None
     assert link["exact_source_location"] is None
-    assert link["source"]["doi"] == "10.5555/example.2024.1"
-    assert link["source"]["published_year"] == 2024
-    assert "abstract" not in link["source"]
+    assert source["doi"] == "10.5555/example.2024.1"
+    assert source["published_year"] == 2024
+    assert len(source["versions"]) == 1
+    snapshot = source["versions"][0]["metadata_snapshot"]
+    assert snapshot["update_relations"] == [
+        {
+            "relationship_type": "update-to",
+            "doi": "10.5555/update-notice.2024",
+            "update_type": "retraction",
+            "label": "Retracted by",
+        }
+    ]
+    assert snapshot["content_policy"]["abstract"] == "not_stored"
+    assert "abstract" not in snapshot
+    assert "abstract" not in source
 
 
 def test_repeated_source_attachment_is_idempotent(client):
     claim = create_claim(client).json()
-    path = f"/api/v1/investigations/{claim['id']}/sources"
-    first = client.post(path, json={"doi": "10.5555/example.2024.1"})
-    second = client.post(path, json={"doi": "10.5555/example.2024.1"})
+    first = attach_source(client, claim["id"])
+    second = attach_source(client, claim["id"])
     detail = client.get(f"/api/v1/investigations/{claim['id']}")
 
     assert first.status_code == 201
     assert second.status_code == 201
     assert first.json()["id"] == second.json()["id"]
     assert len(detail.json()["evidence_links"]) == 1
+    assert len(detail.json()["evidence_links"][0]["source"]["versions"]) == 1
+
+
+def test_source_endpoint_returns_version_history(client):
+    claim = create_claim(client).json()
+    attached = attach_source(client, claim["id"]).json()
+    source_id = attached["source"]["id"]
+
+    response = client.get(f"/api/v1/sources/{source_id}")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["id"] == source_id
+    assert body["metadata_sha256"] == body["versions"][0]["version_sha256"]
+    assert len(body["versions"]) == 1
+
+
+def test_refresh_appends_metadata_change_without_changing_claim_assessment(client):
+    claim = create_claim(client).json()
+    attached = attach_source(client, claim["id"]).json()
+    source_id = attached["source"]["id"]
+    fake_crossref = client.app.state.crossref_client
+    fake_crossref.message["title"] = ["A corrected bibliographic title"]
+    fake_crossref.message["publisher"] = "Updated Example Publisher"
+
+    refreshed = client.post(f"/api/v1/sources/{source_id}/refresh")
+
+    assert refreshed.status_code == 200
+    source = refreshed.json()
+    assert source["title"] == "A corrected bibliographic title"
+    assert len(source["versions"]) == 2
+    assert source["versions"][0]["metadata_snapshot"]["title"] == (
+        "A corrected bibliographic title"
+    )
+    assert source["versions"][1]["metadata_snapshot"]["title"] == (
+        "A carefully scoped example research record"
+    )
+    detail = client.get(f"/api/v1/investigations/{claim['id']}").json()
+    assert detail["assessment_state"] == "not_assessed"
+    assert detail["evidence_links"][0]["relationship_type"] == "unclear"
+
+
+def test_abstract_only_change_does_not_create_a_new_version(client):
+    claim = create_claim(client).json()
+    attached = attach_source(client, claim["id"]).json()
+    source_id = attached["source"]["id"]
+    original_hash = attached["source"]["metadata_sha256"]
+    client.app.state.crossref_client.message["abstract"] = (
+        "<jats:p>A changed abstract that remains outside the stored snapshot.</jats:p>"
+    )
+
+    refreshed = client.post(f"/api/v1/sources/{source_id}/refresh")
+
+    assert refreshed.status_code == 200
+    source = refreshed.json()
+    assert source["metadata_sha256"] == original_hash
+    assert len(source["versions"]) == 1
+    assert "abstract" not in source["versions"][0]["metadata_snapshot"]
+
+
+def test_refresh_rejects_a_mismatched_doi_without_mutating_source(client):
+    claim = create_claim(client).json()
+    attached = attach_source(client, claim["id"]).json()
+    source_id = attached["source"]["id"]
+    client.app.state.crossref_client.message["DOI"] = "10.5555/a-different-work"
+    client.app.state.crossref_client.message["title"] = ["Must not be stored"]
+
+    refreshed = client.post(f"/api/v1/sources/{source_id}/refresh")
+    source = client.get(f"/api/v1/sources/{source_id}").json()
+
+    assert refreshed.status_code == 502
+    assert source["title"] == "A carefully scoped example research record"
+    assert len(source["versions"]) == 1
 
 
 def test_doi_input_cannot_select_an_arbitrary_host(client):
@@ -75,6 +164,13 @@ def test_doi_input_cannot_select_an_arbitrary_host(client):
 
 def test_unknown_investigation_is_not_found(client):
     response = client.get("/api/v1/investigations/00000000-0000-0000-0000-000000000000")
+
+    assert response.status_code == 404
+    assert response.headers["content-type"].startswith("application/problem+json")
+
+
+def test_unknown_source_is_not_found(client):
+    response = client.get("/api/v1/sources/00000000-0000-0000-0000-000000000000")
 
     assert response.status_code == 404
     assert response.headers["content-type"].startswith("application/problem+json")

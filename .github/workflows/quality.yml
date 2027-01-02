@@ -170,10 +170,14 @@ jobs:
         with:
           persist-credentials: false
       - name: Validate Docker Compose configuration
-        run: docker compose config --quiet
+        run: |
+          docker compose config --quiet
+          test "$(docker compose config --format json | jq --raw-output '.services.api.environment.ALLOW_UNAUTHENTICATED_WRITES')" = "false"
       - name: Build API and web runtime images
         run: docker compose build api web
       - name: Start the complete local stack
+        env:
+          ALLOW_UNAUTHENTICATED_WRITES: "true"
         run: docker compose up --wait --detach
       - name: Smoke-test the web to API to PostgreSQL flow
         shell: bash

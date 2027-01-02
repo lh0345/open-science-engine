@@ -9,7 +9,8 @@ This file is the operational checklist for `lh0345/open-science-engine`. It dist
 - `main` was not protected when checked.
 - No repository rulesets were present when checked.
 - Squash, merge-commit, and rebase merging were all allowed.
-- The engineering-foundation pull request is open; it has not been merged.
+- The engineering foundation, product specification, and Dependabot action-pin update have been merged.
+- Repository rulesets are still absent and `main` is not protected as of the check performed for the first application PR.
 - Repository-level GitHub settings are not stored in Git and must be verified in GitHub after applying them.
 
 ## 1. Protect `main`
@@ -30,8 +31,12 @@ In **Settings → Rules → Rulesets**, create a branch ruleset:
   - `markdownlint`
   - `workflow-security`
   - `secret-scan`
+  - `api`
+  - `web`
+  - `Analyze python`
+  - `Analyze javascript-typescript`
 
-- Require branches to be up to date before merging once the check names are stable.
+Add only checks that have completed successfully on the default branch. The workflow names above may be adjusted if GitHub reports a different exact status context. Require branches to be up to date before merging once the check names are stable.
 
 ### Review policy for a solo maintainer
 
@@ -61,9 +66,9 @@ In **Settings → Security → Code security and analysis**:
 
 ### CodeQL
 
-The repository is currently documentation-only. Do not create a misleading CodeQL workflow for a codebase with no supported source language.
+The first application code introduces Python and JavaScript/TypeScript. The implementation branch adds an advanced CodeQL workflow for both interpreted languages using the pinned `github/codeql-action` v4 release and `build-mode: none`.
 
-After the frontend/backend code is added, enable **CodeQL default setup** for the detected languages. GitHub recommends default setup as the lower-maintenance starting point. Review its first run and alerts before making any CodeQL status mandatory.
+Do not also enable CodeQL default setup: advanced and default setup should not be configured concurrently for the same languages. Verify the advanced workflow's first run and resulting alerts before making its check required.
 
 ## 3. Actions policy
 

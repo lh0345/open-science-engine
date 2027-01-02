@@ -1,0 +1,66 @@
+name: Bootstrap dependency lockfiles
+
+on:
+  push:
+    branches: [feat/first-vertical-slice]
+    paths:
+      - package.json
+      - apps/web/package.json
+      - apps/api/pyproject.toml
+      - .nvmrc
+      - .python-version
+
+permissions: {}
+
+concurrency:
+  group: lockfile-bootstrap-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generate-lockfiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Check out trusted feature branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: feat/first-vertical-slice
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          check-latest: false
+          package-manager-cache: false
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          python-version: "3.14.11"
+          enable-cache: false
+      - name: Generate npm lockfile without running package scripts
+        run: npm install --package-lock-only --ignore-scripts --no-audit --fund=false
+      - name: Resolve Python dependency lock
+        working-directory: apps/api
+        run: uv lock --python 3.14.11
+      - name: Commit generated lockfiles
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json apps/api/uv.lock
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "build: add reproducible dependency lockfiles"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Push lockfile commit
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" push origin HEAD:feat/first-vertical-slice

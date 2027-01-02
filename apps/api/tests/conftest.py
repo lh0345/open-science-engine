@@ -33,10 +33,8 @@ class FakeCrossrefClient:
             ],
         }
 
-    async def fetch_work(self, doi: str) -> dict[str, Any]:
-        response = deepcopy(self.message)
-        response["DOI"] = doi if response.get("DOI") == "10.5555/example.2024.1" else response["DOI"]
-        return response
+    async def fetch_work(self, _doi: str) -> dict[str, Any]:
+        return deepcopy(self.message)
 
 
 @pytest.fixture

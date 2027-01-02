@@ -119,7 +119,7 @@ Acceptance criteria met; tests and checks pass; documentation updated; relevant 
 
 ## Current application slice
 
-The first implementation branch builds:
+Stage 1 is merged into `main` by PR #8. It provides:
 
 - scoped investigations that start as `not_assessed`;
 - Crossref DOI metadata resolution through a fixed provider endpoint;
@@ -127,4 +127,4 @@ The first implementation branch builds:
 - deterministic API tests using a fake provider response;
 - API/database and web build checks in CI.
 
-It deliberately does not retrieve article abstracts or full text, grade evidence, make integrity findings, or expose public write access. See issue #7 for the complete milestone and acceptance criteria.
+It deliberately does not retrieve article abstracts or full text, grade evidence, make integrity findings, or expose public write access. Local Compose enables unauthenticated writes only on loopback for development; the API denies writes by default. Public authentication and the sourced challenge/review workflow remain Stage 2 in [issue #12](https://github.com/lh0345/open-science-engine/issues/12), linked from milestone [issue #7](https://github.com/lh0345/open-science-engine/issues/7).

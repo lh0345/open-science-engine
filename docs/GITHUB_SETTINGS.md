@@ -6,11 +6,10 @@ This file is the operational checklist for `lh0345/open-science-engine`. It dist
 
 - Public, user-owned repository.
 - Default branch: `main`.
-- `main` was not protected when checked.
-- No repository rulesets were present when checked.
-- Squash, merge-commit, and rebase merging were all allowed.
-- The engineering foundation, product specification, and Dependabot action-pin update have been merged.
-- Repository rulesets are still absent and `main` is not protected as of the check performed for the first application PR.
+- `main` is not protected; no repository rulesets were present when checked after Stage 1 merged.
+- Squash, merge-commit, and rebase merging are currently allowed.
+- The engineering foundation, product specification, Dependabot action-pin update, and Stage 1 application have been merged.
+- Repository rulesets and security settings still require owner action in GitHub Settings.
 - Repository-level GitHub settings are not stored in Git and must be verified in GitHub after applying them.
 
 ## 1. Protect `main`
@@ -35,6 +34,7 @@ In **Settings → Rules → Rulesets**, create a branch ruleset:
   - `web`
   - `Analyze python`
   - `Analyze javascript-typescript`
+  - `container-build`
 
 Add only checks that have completed successfully on the default branch. The workflow names above may be adjusted if GitHub reports a different exact status context. Require branches to be up to date before merging once the check names are stable.
 
@@ -83,11 +83,11 @@ Do not also enable CodeQL default setup: advanced and default setup should not b
 
 After merging the workflow that first introduces these checks:
 
-1. Open a small documentation-only test PR.
-2. Confirm all three checks appear and complete.
-3. Confirm secret scanning reports no unintended findings.
-4. Add those exact check names to the `main` ruleset.
-5. Open a test PR and verify direct pushes to `main` are rejected.
-6. Verify a failing check blocks merging.
+1. Confirm the latest successful `main` run reports `markdownlint`, `workflow-security`, `secret-scan`, `api`, `web`, and `container-build` as successful.
+2. Confirm CodeQL reports successful Python and JavaScript/TypeScript analyses.
+3. Create an active ruleset targeting `main` and add those exact successful check names.
+4. Open a test PR and verify direct pushes and force pushes to `main` are rejected.
+5. Verify a failing required check blocks merging.
+6. Enable the documented Dependabot, secret-scanning, push-protection (where available), and private vulnerability-reporting settings.
 
 Do not require a status check that has not run successfully at least once.

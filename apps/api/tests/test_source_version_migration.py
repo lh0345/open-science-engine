@@ -140,6 +140,20 @@ def test_source_version_migration_backfills_sanitized_snapshot(
         assert database_inspection.has_table("source_rights_assessments")
         assert database_inspection.has_table("source_passages")
         assert database_inspection.has_table("evidence_link_passages")
+        passage_foreign_keys = database_inspection.get_foreign_keys("source_passages")
+        matching_rights_foreign_key = next(
+            foreign_key
+            for foreign_key in passage_foreign_keys
+            if foreign_key["referred_table"] == "source_rights_assessments"
+        )
+        assert matching_rights_foreign_key["constrained_columns"] == [
+            "rights_assessment_id",
+            "source_record_version_id",
+        ]
+        assert matching_rights_foreign_key["referred_columns"] == [
+            "id",
+            "source_record_version_id",
+        ]
         legacy_location = connection.execute(
             text(
                 "SELECT exact_source_location FROM evidence_links "

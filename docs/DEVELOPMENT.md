@@ -41,6 +41,7 @@ The repository quality workflow checks Markdown formatting, GitHub Actions synta
 - Secrets across reachable Git history with Gitleaks.
 - API Ruff lint, pytest, and Alembic migration against PostgreSQL 18.7.
 - Web TypeScript type-check and production build using the Node version from `.nvmrc`.
+- Docker Compose syntax validation and API/web runtime image builds.
 - CodeQL analysis of Python and JavaScript/TypeScript, through the advanced workflow.
 
 Actions are pinned by full commit SHA. Keep release comments and pins synchronized. GitHub Actions workflow dependency lockfiles are now generally available; adopt one using GitHub's `gh actions-lock` tool rather than editing a lockfile manually.

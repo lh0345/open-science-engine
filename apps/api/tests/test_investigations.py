@@ -2,7 +2,9 @@ def create_claim(client):
     return client.post(
         "/api/v1/investigations",
         json={
-            "claim_statement": "Regular exercise is associated with improved cardiovascular health.",
+            "claim_statement": (
+                "Regular exercise is associated with improved cardiovascular health."
+            ),
             "claim_type": "descriptive",
             "scope": {"population": "Adults", "outcome": "Cardiovascular health"},
         },

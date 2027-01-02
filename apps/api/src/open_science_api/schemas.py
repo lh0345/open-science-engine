@@ -105,6 +105,11 @@ class SourcePassageLocator(ApiSchema):
     dataset_record_id: str | None = Field(default=None, max_length=200)
     timestamp: str | None = Field(default=None, max_length=100)
 
+    @field_validator("offset_basis_sha256")
+    @classmethod
+    def normalize_offset_basis_hash(cls, value: str | None) -> str | None:
+        return _require_sha256(value)
+
     @model_validator(mode="after")
     def validate_locator(self):
         location_fields = (
@@ -141,8 +146,6 @@ class SourcePassageLocator(ApiSchema):
             has_location = True
         if not has_location:
             raise ValueError("At least one structured source-location field is required.")
-        if self.offset_basis_sha256 is not None:
-            _require_sha256(self.offset_basis_sha256)
         return self
 
 
@@ -261,8 +264,13 @@ class SourcePassageCreate(ApiSchema):
                 raise ValueError("Unverified passage locations require an explanation.")
             if self.locator is None and self.stable_url is None:
                 raise ValueError("An unverified locator requires a candidate location or source URL.")
-        if self.excerpt_text is not None and self.rights_assessment_id is None:
-            raise ValueError("Excerpt text requires an explicit rights assessment.")
+        if self.excerpt_text is not None:
+            if self.locator_status != "located" or self.locator is None:
+                raise ValueError(
+                    "Excerpt text requires a located passage with an exact structured locator."
+                )
+            if self.rights_assessment_id is None:
+                raise ValueError("Excerpt text requires an explicit rights assessment.")
         return self
 
 

@@ -37,7 +37,7 @@ Crossref's REST API exposes scholarly metadata deposited by members and trusted 
 
 The affected article can carry an updated-by relation and a retraction notice can identify the affected work through an update-to relation. The first implementation preserves normalized Crossref update-to and DOI relation metadata inside append-only application-level source versions, along with retrieval and provider-indexed timestamps. It does not interpret those relations as an evidence verdict or misconduct finding. Preserve the notice DOI and source relationship so a later review can inspect the primary notice.
 
-Most Crossref bibliographic facts and Crossref-generated data are reusable; its documentation notes that abstracts remain copyrighted by the publisher or author. Do not apply a blanket CC0 label to every field in a Crossref response.
+Most Crossref bibliographic facts and Crossref-generated data are reusable; its documentation notes that abstracts remain copyrighted by the publisher or author. Do not apply a blanket CC0 label to every field in a Crossref response. A Crossref license URL is only provider-supplied metadata; it is not a verified permission to store, display, mine, or redistribute any particular content type. Verify the exact content/version terms at the authoritative source and record a separate version-bound rights assessment.
 
 ### OpenAlex
 
@@ -82,6 +82,8 @@ Each imported object must carry field-level or record-level rights metadata wher
 Do not assume that "free to read", "available on a website", or "indexed in PubMed Central" means the content can be republished. For uncertain rights, store identifiers, factual metadata, and links; do not store or expose copied full text, figures, or tables.
 
 Do not upload third-party PDFs or datasets into Git. Any future document-processing service must have an explicit permitted-use check, quarantine, and deletion policy.
+
+Passage locators are tied to a specific normalized source version. Prefer stable page/section/paragraph/table/figure/dataset locators; when using character offsets, preserve the offset unit and a hash of the exact source content basis. Retain extractor name/version/configuration. If no stable locator can be confirmed, record `unavailable` or `unverified` and explain why rather than inventing a location. The current passage feature stores locators and hashes; it does not download papers or automatically extract observations.
 
 ## 4. Connector engineering pattern
 

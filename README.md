@@ -1,54 +1,55 @@
 # Open Science Engine
 
-An open scientific investigation platform for examining research integrity, tracing evidence, challenging scientific claims, and making the reasoning behind accepted beliefs inspectable by the public and researchers.
+Open Science Engine is being built to make the evidence behind scientific claims easier to inspect, question and revise.
+
+It is intended for members of the public, students, educators, researchers and research-integrity specialists. The project is an evidence investigation workspace—not an AI answer engine, a paper-ranking site, or an automated judge of scientific truth.
 
 ## Mission
 
-Make the evidence behind scientific claims inspectable and challengeable by everyone.
+Help people follow a scientific claim back to the research, methods, observations and reasoning behind it.
 
-The platform is designed to help people investigate:
+The long-term product is designed to help users ask:
 
-- Where a scientific claim originated and how it became accepted.
-- Whether the underlying studies support the conclusions drawn from them.
-- Whether findings have been independently replicated, corrected, or retracted.
-- Whether research contains methodological weaknesses or integrity warning signs.
-- What credible conflicting evidence and alternative explanations exist.
-- Which questions remain unanswered and how they might be investigated responsibly.
+- What exactly is being claimed, and for which population, context and outcome?
+- Which original studies and observations are relevant?
+- What did those studies actually measure and report?
+- Which findings support, contradict or qualify the claim—and why?
+- Have the source records been corrected, questioned or retracted?
+- What is uncertain, missing or not yet investigated?
 
-## Core principles
+Citation counts, popularity, consensus, AI-generated summaries and isolated anomalies are not proof.
 
-1. **Evidence before assertion.** Important claims must be traceable to sources and, where possible, exact passages or data.
-2. **Investigation, not accusation.** An anomaly is a reason to investigate, not proof of misconduct.
-3. **Uncertainty is visible.** Findings, interpretations, hypotheses, and computational predictions must remain distinct.
-4. **Open scrutiny.** Methods, limitations, provenance, and revision history should be inspectable.
-5. **Accessible by design.** People without scientific training should be able to follow the evidence without losing scientific precision.
-6. **Reproducibility matters.** Analyses and computational results should record inputs, methods, versions, and limitations.
+## Scientific safeguards
 
-## Project status
+- A source citation does not automatically support or contradict a claim.
+- Observations, author interpretations, platform assessments, AI suggestions and hypotheses must remain distinct.
+- A missing result from one provider is not proof that no research exists.
+- Study comparisons must account for scope, methods, measurements, populations and uncertainty.
+- A research-integrity signal is a reason for careful review, not evidence of fraud or intent.
+- Material assessments must be attributable, qualified and open to correction.
+- No universal truth, confidence or misconduct score is used.
 
-**Stage 1 implemented; not production-ready.** The repository now includes a locally runnable claim-investigation application. A user can create a scoped claim, resolve a DOI through Crossref, and attach source metadata. New claims remain `not_assessed`, and attached sources remain `unclear`; the application does not infer that a citation supports or contradicts a claim. It does not yet provide evidence grading, exact passage extraction, integrity detection, public accounts, or a contribution-review workflow.
+Read the [scientific integrity principles](docs/SCIENTIFIC_INTEGRITY.md) and [project charter](docs/PROJECT_CHARTER.md).
 
-## Start here
+## Current implementation
 
-- [Project charter](docs/PROJECT_CHARTER.md)
-- [Architecture principles](docs/ARCHITECTURE.md)
-- [Scientific integrity principles](docs/SCIENTIFIC_INTEGRITY.md)
-- [Development workflow](docs/DEVELOPMENT.md)
-- [GitHub repository settings](docs/GITHUB_SETTINGS.md)
-- [Licensing and research data policy](docs/LICENSING_AND_DATA.md)
-- [Product blueprint](docs/PRODUCT_BLUEPRINT.md)
-- [Scientific investigation domain model](docs/DOMAIN_MODEL.md)
-- [Scientific data sources and connector policy](docs/DATA_SOURCES.md)
-- [Initial technology decision](docs/STACK_DECISION.md)
-- [Initial API contract](docs/API_CONTRACT.md)
-- [Design system and UX standards](docs/DESIGN_SYSTEM.md)
-- [Contributing](CONTRIBUTING.md)
-- [Security policy](SECURITY.md)
-- [Governance](GOVERNANCE.md)
+**Development status: early application foundation; not production-ready.**
+
+The current application supports a narrow, local-development workflow:
+
+1. Create a scoped investigation record.
+2. Resolve a DOI through a fixed Crossref API endpoint.
+3. Attach normalized bibliographic metadata to the investigation.
+4. Preserve an application-level history of normalized source metadata snapshots.
+5. Inspect provider-reported DOI update relationships without treating them as a scientific verdict.
+
+New investigations start as `not_assessed`. Attached evidence links start as `unclear`. Source refreshes preserve metadata history, but they do not change a claim assessment.
+
+The current application does **not** yet provide public accounts, authenticated contributions, scientific review, general literature search, exact source-passage extraction, license verification, observation extraction, evidence grading, validated integrity detection or production deployment. The product blueprint describes the intended experience; it must not be read as a list of shipped features.
 
 ## Run locally
 
-Requirements: Docker Compose v2, Node.js 26.13.0 for local web development, Python 3.14.11 and uv 0.14.0 for local API development.
+Requirements: Docker Compose v2, Node.js 26.15.1 for local web development, Python 3.14.11 and uv 0.14.0 for local API development.
 
 ```bash
 cp .env.example .env
@@ -56,16 +57,25 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Open the web application at [http://localhost:3000](http://localhost:3000), the API documentation at [http://localhost:8000/docs](http://localhost:8000/docs), and the readiness endpoint at [http://localhost:8000/api/v1/health/ready](http://localhost:8000/api/v1/health/ready).
+Open the web application at [http://localhost:3000](http://localhost:3000), the API documentation at [http://localhost:8000/docs](http://localhost:8000/docs), and the database readiness endpoint at [http://localhost:8000/api/v1/health/ready](http://localhost:8000/api/v1/health/ready).
 
-The Compose configuration is for a trusted local machine only. Its ports are bound to loopback, and it enables unauthenticated writes to let the first workflow be exercised; the API itself disables writes by default. Do not deploy this configuration to a public or shared environment. Authentication, authorization, abuse prevention, TLS, backups, monitoring, and production secrets are not implemented yet.
+**Local development only:** the checked-in `.env.example` explicitly opts into unauthenticated writes so the first workflow can be exercised on a trusted machine. Compose itself defaults `ALLOW_UNAUTHENTICATED_WRITES` to `false` when the variable is absent, and the API also denies writes by default. Keep the ports loopback-only and never reuse the development configuration or credentials in a shared or public environment. Public write access remains disabled until authentication, authorization, abuse controls, review and security work are implemented.
 
-To stop the services without deleting the local database volume, run `docker compose down`. Do not use `docker compose down -v` unless you deliberately want to delete the local database.
+To stop the services without deleting the local database volume, run `docker compose down`. Do not use `docker compose down -v` unless you deliberately want to delete that volume.
 
-## Contributing
+## Project guide
 
-Issues and design discussions are welcome. Before submitting code or content, read [CONTRIBUTING.md](CONTRIBUTING.md) and [the licensing policy](docs/LICENSING_AND_DATA.md). The software license has not yet been selected, so the repository is not yet formally released for general reuse or redistribution.
+- [Product blueprint](docs/PRODUCT_BLUEPRINT.md) — target user experience and scope boundaries.
+- [Project charter](docs/PROJECT_CHARTER.md) — mission, audience and non-goals.
+- [Scientific integrity principles](docs/SCIENTIFIC_INTEGRITY.md) — evidence, uncertainty and integrity safeguards.
+- [Scientific domain model](docs/DOMAIN_MODEL.md) — claims, sources, observations and reviews.
+- [Architecture](docs/ARCHITECTURE.md) and [technology decisions](docs/STACK_DECISION.md).
+- [API contract](docs/API_CONTRACT.md) — implemented endpoints and planned extensions.
+- [Source connector policy](docs/DATA_SOURCES.md) and [licensing policy](docs/LICENSING_AND_DATA.md).
+- [Design system](docs/DESIGN_SYSTEM.md) — intended interaction and accessibility standards.
+- [Authentication architecture](docs/AUTHENTICATION_ARCHITECTURE.md) — proposed Stage 2 design, not implemented authentication.
+- [Development workflow](docs/DEVELOPMENT.md), [contribution guidance](CONTRIBUTING.md), [governance](GOVERNANCE.md) and [security policy](SECURITY.md).
 
-## License
+## Licensing
 
-No license has been selected. Do not assume that repository visibility grants permission to reuse, modify, or redistribute its contents.
+No software license has been selected and there is no `LICENSE` file. Public repository visibility does not grant general permission to reuse, modify or redistribute the code or documentation. See [issue #4](https://github.com/lh0345/open-science-engine/issues/4). Third-party research content remains governed by its own terms regardless of any future software license.
